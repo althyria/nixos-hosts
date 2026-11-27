@@ -8,13 +8,17 @@
     # Collection of pure Nix functions
     flake-utils.url = "github:numtide/flake-utils";
 
+    # Disk management
+    disko.url = "github:nix-community/disko";
+    disko.inputs.nixpkgs.follows = "nixpkgs";
+
     # Automatic rekeying of secrets
     agenix.url = "github:ryantm/agenix";
     agenix-rekey.url = "github:oddlama/agenix-rekey";
     agenix-rekey.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, agenix, agenix-rekey, flake-utils, ... } @ inputs: {
+  outputs = { self, nixpkgs, disko, agenix, agenix-rekey, flake-utils, ... } @ inputs: {
     # Expose the necessary information in our flake so agenix-rekey
     # knows where it has too look for secrets and paths.
     agenix-rekey = agenix-rekey.configure {
@@ -41,7 +45,9 @@
       celadon = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
+          ./hosts/kanto/towns/celadon/disko.nix
           ./hosts/kanto/towns/celadon/configuration.nix
+          disko.nixosModules.disko
           agenix.nixosModules.default
           agenix-rekey.nixosModules.default
         ];
