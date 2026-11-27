@@ -1,16 +1,8 @@
 {...}: {
   # Configure our routers.
   services.traefik.dynamicConfigOptions.http.routers = {
-    authelia = {
-      rule = "Host(`auth.0x3b.sh`)";
-      entryPoints = [
-        "websecure"
-      ];
-      service = "authelia";
-    };
-
     jellyfin = {
-      rule = "Host(`je.0x3b.sh`)";
+      rule = "Host(`jellyfin.althyria.dev`)";
       entryPoints = [
         "websecure"
       ];
@@ -18,7 +10,7 @@
     };
 
     sonarr = {
-      rule = "Host(`so.0x3b.sh`)";
+      rule = "Host(`sonarr.althyria.dev`)";
       entryPoints = [
         "websecure"
       ];
@@ -26,7 +18,7 @@
     };
 
     radarr = {
-      rule = "Host(`ra.0x3b.sh`)";
+      rule = "Host(`radarr.althyria.dev`)";
       entryPoints = [
         "websecure"
       ];
@@ -34,19 +26,11 @@
     };
 
     lidarr = {
-      rule = "Host(`li.0x3b.sh`)";
+      rule = "Host(`lidarr.althyria.dev`)";
       entryPoints = [
         "websecure"
       ];
       service = "lidarr";
-    };
-
-    paperless = {
-      rule = "Host(`docs.0x3b.sh`)";
-      entryPoints = [
-        "websecure"
-      ];
-      service = "paperless";
     };
   };
 }

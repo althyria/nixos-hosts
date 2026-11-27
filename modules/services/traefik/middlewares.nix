@@ -4,7 +4,9 @@
     lan-only.ipAllowList = {
       sourceRange = [
         "127.0.0.1/32"
-        "192.168.50.0/24"
+        "10.42.0.0/24"    # lab
+        "10.161.158.0/24" # WireGuard
+        "192.168.50.0/24" # house
       ];
       rejectStatusCode = 404;
     };

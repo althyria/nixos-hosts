@@ -69,6 +69,10 @@
             # List of domains in our network
             domains = [
               {
+                main = "althyria.dev";
+                sans = ["*.althyria.dev"];
+              }
+              {
                 main = "0x3b.sh";
                 sans = ["*.0x3b.sh"];
               }

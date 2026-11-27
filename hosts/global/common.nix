@@ -48,7 +48,8 @@
   };
 
   # Set pi-hole as DNS server.
-  networking.nameservers = ["192.168.50.200"];
+  networking.search = [ "home.arpa" ];
+  networking.nameservers = ["10.42.0.1"];
 
   # Set our time zone.
   time.timeZone = "Australia/Perth";
