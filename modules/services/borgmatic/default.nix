@@ -1,4 +1,4 @@
-{config, ...}: {
+{...}: {
   services.borgmatic = {
     enable = true;
 
@@ -15,10 +15,12 @@
       ];
 
       # Our borgbase rrepository.
-      repositories = [{
+      repositories = [
+        {
           path = "ssh://n5sl1kr8@n5sl1kr8.repo.borgbase.com/./repo";
-          label = "naglfar on BorgBase";  
-      }];
+          label = "naglfar on BorgBase";
+        }
+      ];
 
       # Miscellanious configuration options.
       compression = "auto,zstd";
