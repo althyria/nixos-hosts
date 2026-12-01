@@ -1,6 +1,16 @@
 {...}: {
   # Configure our routers.
   services.traefik.dynamicConfigOptions.http.routers = {
+    # Public facing services
+    opengist = {
+      rule = "Host(`gist.0x3b.sh`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "opengist";
+    };
+
+    # Multimedia stack
     jellyfin = {
       rule = "Host(`jellyfin.althyria.dev`)";
       entryPoints = [
