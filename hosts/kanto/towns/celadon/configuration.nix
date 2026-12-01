@@ -7,7 +7,6 @@
     ../../../global/age.nix
     ../../../global/common.nix
     # Include services for this host.
-    ../../../../modules/services/mpd.nix
     ../../../../modules/services/borgmatic.nix
     # Include containers for this host.
     ../../../../modules/containers/jellyfin.nix
