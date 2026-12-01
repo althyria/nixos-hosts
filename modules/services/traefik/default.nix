@@ -13,7 +13,7 @@
     enable = true;
     dataDir = "/var/lib/traefik";
     environmentFiles = [
-      config.age.secrets.traefik.path
+      config.age.secrets.traefik-env.path
     ];
 
     # The startup configuration
@@ -44,6 +44,15 @@
         fields.headers = {
           defaultMode = "drop";      # drop all headers per default
           names.User-Agent = "keep"; # log user agent strings
+        };
+      };
+
+      # Install plugins
+      experimental.plugins = {
+        # Authorize or block requests from IPs based on there reputation and behaviour.
+        crowdsec-bouncer = {
+          moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
+          version = "v1.8.2";
         };
       };
 

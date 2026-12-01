@@ -1,0 +1,5 @@
+filenames:
+  - /var/log/autherila/authelia.log
+labels:
+  type: authelia
+poll_without_inotify: false

@@ -4,8 +4,9 @@
     ../../../global/age.nix
     ../../../global/common.nix
     # Include services for this host.
-    ../../../../modules/services/authelia
     ../../../../modules/services/traefik
+    ../../../../modules/services/crowdsec
+    # ../../../../modules/services/authelia
     # Include our secrets for this host.
     ./secrets
     # Proxmox LXC.

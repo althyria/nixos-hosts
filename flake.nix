@@ -16,6 +16,10 @@
     agenix.url = "github:ryantm/agenix";
     agenix-rekey.url = "github:oddlama/agenix-rekey";
     agenix-rekey.inputs.nixpkgs.follows = "nixpkgs";
+
+    # CrowdSecurity
+    crowdsec.url = "git+https://codeberg.org/kampka/nix-flake-crowdsec.git";
+    crowdsec.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = { self, nixpkgs, disko, agenix, agenix-rekey, flake-utils, ... } @ inputs: {
