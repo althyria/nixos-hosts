@@ -5,7 +5,14 @@
     opengist = {
       middlewares = ["crowdsec"];
       loadBalancer.servers = [
-        {url = "http://route1.home.arpa:6157";}
+        {url = "http://saffron.home.arpa:6157";}
+      ];
+    };
+
+    forgejo = {
+      middlewares = ["crowdsec"];
+      loadBalancer.servers = [
+        {url = "http://saffron.home.arpa:3000";}
       ];
     };
 

@@ -10,6 +10,14 @@
       service = "opengist";
     };
 
+    forgejo = {
+      rule = "Host(`git.0x3b.sh`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "forgejo";
+    };
+
     # Multimedia stack
     jellyfin = {
       rule = "Host(`jellyfin.althyria.dev`)";
