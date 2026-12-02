@@ -1,44 +1,87 @@
 {config, ...}: {
-  # We must create our authelia user for secret management.
   users.users.authelia = {
     group = "authelia";
     isSystemUser = true;
   };
   users.groups.authelia = {};
 
-  # Setup our authentication service.
   services.authelia.instances."main" = {
     enable = true;
-
-    # user:group to run the service as.
     user = "authelia";
     group = "authelia";
 
-    # Retrieve our secrets.
     secrets = {
-      storageEncryptionKeyFile = config.age.secrets.auth-storage.path;
-      jwtSecretFile = config.age.secrets.jwt_secret.path;
+      storageEncryptionKeyFile = config.age.secrets.authelia-storage-key.path;
+      jwtSecretFile = config.age.secrets.authelia-jwt_secret.path;
+      sessionSecretFile = config.age.secrets.authelia-session_secret.path;
+      oidcHmacSecretFile = config.age.secrets.authelia-oidc_hmac.path;
+      oidcIssuerPrivateKeyFile = config.age.secrets.authelia-oidc_key.path;
     };
 
-    # Configure our settings.
     settings = {
-      authentication_backend.file.path = "/etc/authelia/users_database.yml";
+      theme = "light";
+      server.address = "tcp://127.0.0.1:9091";
+      server.asset_path = ./assets;
 
-      # Setup access control domains and policies.
+      authentication_backend.file.path = "/var/lib/authelia-main/users_database.yml";
+
       access_control = {
         default_policy = "deny";
         rules = [
           {
             domain = "*.0x3b.sh";
-            policy = "one_factor";
+            policy = "deny";
           }
         ];
       };
-      session.domain = "0x3b.sh"; # Protect session with cookie
 
-      # Miscellaneous.
-      storage.local.path = "/tmp/db.sqlite3";
-      notifier.filesystem.filename = "/tmp/notifications.txt";
+      session.cookies = [
+        {
+          domain = "0x3b.sh";
+          authelia_url = "https://auth.0x3b.sh";
+          default_redirection_url = "https://git.0x3b.sh";
+          expiration = "1h";
+          inactivity = "15m";
+          remember_me = "1M";
+        }
+      ];
+
+      storage.local.path = "/var/lib/authelia-main/db.sqlite3";
+      notifier.filesystem.filename = "/var/lib/authelia-main/notifications.txt";
+
+      identity_providers.oidc.clients = [
+        {
+          client_id = "forgejo";
+          client_name = "Forgejo";
+          client_secret = "$pbkdf2-sha512$310000$o8TgSYHlette8pIM0/X8gA$p0NSOe3bHrk8NzBUIRp.RTVy2xA8D8giJJtZ/1Io/CBrI.ZXhS/ujxu8aIu2cxHGjFfxlHat1dOvsmsbz7Tr6Q
+";  # hash only
+          public = false;
+          authorization_policy = "two_factor";
+          redirect_uris = ["https://git.0x3b.sh/user/oauth2/authelia/callback"];
+          scopes = ["openid" "email" "profile" "groups"];
+        }
+        {
+          client_id = "opengist";
+          client_name = "Opengist";
+          client_secret = "$pbkdf2-sha512$310000$C3wjtnJLXp5hzk8bik4CTg$n0VBhblDkV5JcEfBr87wLCRUS1cJaANk1OOrN6sRI6j2ME5sGcWybKNt7DhJfhfd49civNJZa9Ao7WC0SmWOjg";
+          public = false;
+          authorization_policy = "two_factor";
+          token_endpoint_auth_method = "client_secret_post";
+          redirect_uris = ["https://gist.0x3b.sh/oauth/openid-connect/callback"];
+          scopes = ["openid" "email" "profile" "groups"];
+        }
+      ];
+
+      webauthn = {
+        enable_passkey_login = true;
+        display_name = "0x3b";
+        selection_criteria = {
+          attachment = "cross-platform";   # physical keys like a YubiKey
+          discoverability = "required";    # makes a real passkey
+          user_verification = "required";  # key must ask for its PIN
+        };
+        experimental_enable_passkey_uv_two_factors = true;
+      };
     };
   };
 }

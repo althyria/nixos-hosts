@@ -2,6 +2,14 @@
   # Configure our routers.
   services.traefik.dynamicConfigOptions.http.routers = {
     # Public facing services
+    authelia = {
+      rule = "Host(`auth.0x3b.sh`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "authelia";
+    };
+
     opengist = {
       rule = "Host(`gist.0x3b.sh`)";
       entryPoints = [

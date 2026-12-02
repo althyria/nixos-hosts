@@ -1,4 +1,4 @@
-{...}: {
+{config, hostDir, ...}: {
   # OpenGist service configuration
   virtualisation.oci-containers.containers = {
     opengist = {
@@ -19,7 +19,16 @@
         OG_CUSTOM_NAME = "PokeGist";
         # Disable SSH Git support
         OG_SSH_GIT_ENABLED = "false";
+
+        # Authelia
+        OG_EXTERNAL_URL = "https://gist.0x3b.sh";
+        OG_OIDC_PROVIDER_NAME = "Authelia";
+        OG_OIDC_CLIENT_KEY = "opengist";
+        OG_OIDC_DISCOVERY_URL = "https://auth.0x3b.sh/.well-known/openid-configuration";
       };
+      environmentFiles = [
+        config.age.secrets.og-oidc-secret.path
+      ];
     };
   };
 

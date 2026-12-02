@@ -29,7 +29,7 @@
         HTTP_PORT = 3000;
       };
       service = {
-        DISABLE_REGISTRATION = false;
+        DISABLE_REGISTRATION = true;
       };
       log.LEVEL = "Info";
     };

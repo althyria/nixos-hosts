@@ -6,7 +6,7 @@
     # Include services for this host.
     ../../../../modules/services/traefik
     ../../../../modules/services/crowdsec
-    # ../../../../modules/services/authelia
+    ../../../../modules/services/authelia
     # Include our secrets for this host.
     ./secrets
     # Proxmox LXC.

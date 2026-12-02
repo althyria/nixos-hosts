@@ -2,6 +2,13 @@
   # Configure our services.
   services.traefik.dynamicConfigOptions.http.services = {
     # Public facing services
+    authelia = {
+      middlewares = ["crowdsec"];
+      loadBalancer.servers = [
+        {url = "http://127.0.0.1:9091";}
+      ];
+    };
+
     opengist = {
       middlewares = ["crowdsec"];
       loadBalancer.servers = [
