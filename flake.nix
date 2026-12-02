@@ -32,20 +32,6 @@
 
     # Configure our systems for each host
     nixosConfigurations = {
-      palette = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          ./hosts/kanto/towns/palette/configuration.nix
-          agenix.nixosModules.default
-          agenix-rekey.nixosModules.default
-        ];
-        specialArgs = {
-          inherit inputs;
-          hostDir = ./hosts/kanto/towns/palette;
-          hostname = "palette";
-        };
-      };
-
       celadon = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
@@ -76,45 +62,17 @@
         };
       };
 
-      lavender = nixpkgs.lib.nixosSystem {
+      saffron = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
-          ./hosts/kanto/towns/lavender/configuration.nix
+          ./hosts/kanto/towns/saffron/configuration.nix
           agenix.nixosModules.default
           agenix-rekey.nixosModules.default
         ];
         specialArgs = {
           inherit inputs;
-          hostDir = ./hosts/kanto/towns/lavender;
-          hostname = "lavender";
-        };
-      };
-
-      route1 = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          ./hosts/kanto/routes/route1/configuration.nix
-          agenix.nixosModules.default
-          agenix-rekey.nixosModules.default
-        ];
-        specialArgs = { 
-          inherit inputs;
-          hostDir = ./hosts/kanto/routes/route1;
-          hostname = "route1"; 
-        };
-      };
-
-      route2 = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          ./hosts/kanto/routes/route2/configuration.nix
-          agenix.nixosModules.default
-          agenix-rekey.nixosModules.default
-        ];
-        specialArgs = { 
-          inherit inputs; 
-          hostDir = ./hosts/kanto/routes/route2;
-          hostname = "route2"; 
+          hostDir = ./hosts/kanto/towns/saffron;
+          hostname = "saffron";
         };
       };
     };
