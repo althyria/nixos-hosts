@@ -27,7 +27,7 @@
         "nofail"
         "allow_other"
         "args2env"
-        "config=/etc/rclone-mount.conf"
+        "config=/etc/rclone.conf"
         "vfs-cache-mode=writes"
         "dir-cache-time=30s"
         "poll-interval=15s"

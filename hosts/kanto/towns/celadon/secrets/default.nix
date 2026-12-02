@@ -1,13 +1,13 @@
 {...}: {
   age.secrets = {
-    borgmatic = {
-      rekeyFile = ./celadon-borg.age;
-      path = "/etc/borgmatic/celadon.txt";
+    borgmatic-passphrase = {
+      rekeyFile = ./borgmatic-passphrase.age;
+      path = "/etc/borgmatic/passphrase.txt";
     };
 
-    rclone-mount-conf = {
-      rekeyFile = ./rclone-mount.age;
-      path = "/etc/rclone-mount.conf";
+    rclone-conf = {
+      rekeyFile = ./rclone-conf.age;
+      path = "/etc/rclone.conf";
     };
   };
 }
