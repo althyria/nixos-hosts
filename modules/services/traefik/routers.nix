@@ -26,6 +26,14 @@
       service = "forgejo";
     };
 
+    opencloud = {
+      rule = "Host(`bin.0x3b.sh`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "opencloud";
+    };
+
     # Multimedia stack
     jellyfin = {
       rule = "Host(`jellyfin.althyria.dev`)";

@@ -49,36 +49,71 @@
       storage.local.path = "/var/lib/authelia-main/db.sqlite3";
       notifier.filesystem.filename = "/var/lib/authelia-main/notifications.txt";
 
-      identity_providers.oidc.clients = [
-        {
-          client_id = "forgejo";
-          client_name = "Forgejo";
-          client_secret = "$pbkdf2-sha512$310000$o8TgSYHlette8pIM0/X8gA$p0NSOe3bHrk8NzBUIRp.RTVy2xA8D8giJJtZ/1Io/CBrI.ZXhS/ujxu8aIu2cxHGjFfxlHat1dOvsmsbz7Tr6Q
-";  # hash only
-          public = false;
-          authorization_policy = "two_factor";
-          redirect_uris = ["https://git.0x3b.sh/user/oauth2/authelia/callback"];
-          scopes = ["openid" "email" "profile" "groups"];
-        }
-        {
-          client_id = "opengist";
-          client_name = "Opengist";
-          client_secret = "$pbkdf2-sha512$310000$C3wjtnJLXp5hzk8bik4CTg$n0VBhblDkV5JcEfBr87wLCRUS1cJaANk1OOrN6sRI6j2ME5sGcWybKNt7DhJfhfd49civNJZa9Ao7WC0SmWOjg";
-          public = false;
-          authorization_policy = "two_factor";
-          token_endpoint_auth_method = "client_secret_post";
-          redirect_uris = ["https://gist.0x3b.sh/oauth/openid-connect/callback"];
-          scopes = ["openid" "email" "profile" "groups"];
-        }
-      ];
+      identity_providers.oidc = {
+        cors = {
+          endpoints = [
+            "authorization"
+            "token"
+            "revocation"
+            "introspection"
+            "userinfo"
+          ];
+          allowed_origins = [
+            "https://bin.0x3b.sh"
+          ];
+        };
+
+        clients = [
+          {
+            client_id = "forgejo";
+            client_name = "Forgejo";
+            client_secret = "$pbkdf2-sha512$310000$o8TgSYHlette8pIM0/X8gA$p0NSOe3bHrk8NzBUIRp.RTVy2xA8D8giJJtZ/1Io/CBrI.ZXhS/ujxu8aIu2cxHGjFfxlHat1dOvsmsbz7Tr6Q
+"; # hash only
+            public = false;
+            authorization_policy = "two_factor";
+            redirect_uris = ["https://git.0x3b.sh/user/oauth2/authelia/callback"];
+            scopes = ["openid" "email" "profile" "groups"];
+          }
+          {
+            client_id = "opengist";
+            client_name = "Opengist";
+            client_secret = "$pbkdf2-sha512$310000$C3wjtnJLXp5hzk8bik4CTg$n0VBhblDkV5JcEfBr87wLCRUS1cJaANk1OOrN6sRI6j2ME5sGcWybKNt7DhJfhfd49civNJZa9Ao7WC0SmWOjg";
+            public = false;
+            authorization_policy = "two_factor";
+            token_endpoint_auth_method = "client_secret_post";
+            redirect_uris = ["https://gist.0x3b.sh/oauth/openid-connect/callback"];
+            scopes = ["openid" "email" "profile" "groups"];
+          }
+
+          {
+            client_id = "opencloud";
+            client_name = "openCloud";
+            public = true;
+            authorization_policy = "two_factor";
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            scopes = ["openid" "offline_access" "groups" "profile" "email"];
+            redirect_uris = [
+              "https://bin.0x3b.sh/"
+              "https://bin.0x3b.sh/oidc-callback.html"
+              "https://bin.0x3b.sh/oidc-silent-redirect.html"
+            ];
+            response_types = ["code"];
+            grant_types = ["authorization_code" "refresh_token"];
+            access_token_signed_response_alg = "RS256";
+            userinfo_signed_response_alg = "none";
+            token_endpoint_auth_method = "none";
+          }
+        ];
+      };
 
       webauthn = {
         enable_passkey_login = true;
         display_name = "0x3b";
         selection_criteria = {
-          attachment = "cross-platform";   # physical keys like a YubiKey
-          discoverability = "required";    # makes a real passkey
-          user_verification = "required";  # key must ask for its PIN
+          attachment = "cross-platform"; # physical keys like a YubiKey
+          discoverability = "required"; # makes a real passkey
+          user_verification = "required"; # key must ask for its PIN
         };
         experimental_enable_passkey_uv_two_factors = true;
       };

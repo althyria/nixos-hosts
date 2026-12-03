@@ -7,6 +7,7 @@
     ../../../../modules/containers/opengist
     # Include services for this host.
     ../../../../modules/services/forgejo
+    ../../../../modules/services/opencloud
     # Include our secrets for this host.
     ./secrets
     # Proxmox LXC.
@@ -28,7 +29,7 @@
   services.fstrim.enable = false;
 
   # Open ports for our services.
-  networking.firewall.allowedTCPPorts = [3000];
+  networking.firewall.allowedTCPPorts = [3000 9200];
 
   # LXC networking needs the firewall opened for sshd explicitly.
   services.openssh.openFirewall = true;
