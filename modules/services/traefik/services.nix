@@ -23,13 +23,6 @@
       ];
     };
 
-    opencloud = {
-      middlewares = ["crowdsec"];
-      loadBalancer.servers = [
-        {url = "http://saffron.home.arpa:9200";}
-      ];
-    };
-
     # Multimedia stack
     jellyfin = {
       middlewares = ["lan-only"];
@@ -56,6 +49,14 @@
       middlewares = ["lan-only"];
       loadBalancer.servers = [
         {url = "http://celadon.home.arpa:8686";}
+      ];
+    };
+
+    # Misc
+    opencloud = {
+      middlewares = ["lan-only"];
+      loadBalancer.servers = [
+        {url = "http://saffron.home.arpa:9200";}
       ];
     };
   };
