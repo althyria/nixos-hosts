@@ -75,6 +75,34 @@
           hostname = "saffron";
         };
       };
+
+      route1 = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          ./hosts/kanto/routes/route1/configuration.nix
+          agenix.nixosModules.default
+          agenix-rekey.nixosModules.default
+        ];
+        specialArgs = {
+          inherit inputs;
+          hostDir = ./hosts/kanto/routes/route1;
+          hostname = "route1";
+        };
+      };
+
+      route2 = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          ./hosts/kanto/routes/route2/configuration.nix
+          agenix.nixosModules.default
+          agenix-rekey.nixosModules.default
+        ];
+        specialArgs = {
+          inherit inputs;
+          hostDir = ./hosts/kanto/routes/route2;
+          hostname = "route2";
+        };
+      };
     };
   }
     # Setup our devShells for nix develop

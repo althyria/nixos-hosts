@@ -3,7 +3,7 @@
     enable = true;
     package = pkgs.opencloud;
     url = "https://bin.0x3b.sh";
-    address = "10.42.0.22";
+    address = "10.42.0.40";
     port = 9200;
 
     environment = {
@@ -24,6 +24,8 @@
       WEBFINGER_WEB_OIDC_CLIENT_ID = "opencloud";
       WEBFINGER_WEB_OIDC_CLIENT_SCOPES = "openid profile email groups offline_access";
       OC_LOG_LEVEL = "debug";
+      WEBFINGER_ANDROID_OIDC_CLIENT_ID = "opencloud-android";
+      WEBFINGER_ANDROID_OIDC_CLIENT_SCOPES = "openid profile email groups offline_access";
     };
 
     settings = {

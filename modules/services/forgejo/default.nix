@@ -30,6 +30,9 @@
       };
       service = {
         DISABLE_REGISTRATION = true;
+        ENABLE_INTERNAL_SIGNIN = false;
+        ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
+        ENABLE_BASIC_AUTHENTICATION = false;
       };
       log.LEVEL = "Info";
     };

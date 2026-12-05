@@ -27,7 +27,7 @@
         OG_OIDC_DISCOVERY_URL = "https://auth.0x3b.sh/.well-known/openid-configuration";
       };
       environmentFiles = [
-        config.age.secrets.og-oidc-secret.path
+        config.age.secrets.opengist-oauth-secret.path
       ];
     };
   };

@@ -1,6 +1,16 @@
 {...}: {
   # Configure our routers.
   services.traefik.dynamicConfigOptions.http.routers = {
+    dashboard = {
+      rule = "Host(`traefik.althyria.dev`)";
+      entryPoints = [
+        "websecure"
+      ];
+      middlewares = [
+        "lan-only" 
+      ];
+      service = "api@internal";
+    };
     # Public facing services
     authelia = {
       rule = "Host(`auth.0x3b.sh`)";
@@ -66,6 +76,14 @@
         "websecure"
       ];
       service = "opencloud";
+    };
+
+    immich = {
+      rule = "Host(`img.0x3b.sh`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "immich";
     };
   };
 }

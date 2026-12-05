@@ -56,7 +56,14 @@
     opencloud = {
       middlewares = ["lan-only"];
       loadBalancer.servers = [
-        {url = "http://saffron.home.arpa:9200";}
+        {url = "http://route1.home.arpa:9200";}
+      ];
+    };
+
+    immich = {
+      middlewares = ["lan-only"];
+      loadBalancer.servers = [
+        {url = "http://route2.home.arpa:2283";}
       ];
     };
   };

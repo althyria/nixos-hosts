@@ -6,8 +6,8 @@
       group = "forgejo";
     };
 
-    og-oidc-secret = {
-      rekeyFile = ./og-oidc-secret.age;
+    opengist-oauth-secret = {
+      rekeyFile = ./opengist-oauth-secret.age;
       owner = "serenity";
       group = "users";
     };

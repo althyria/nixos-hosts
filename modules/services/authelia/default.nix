@@ -104,6 +104,41 @@
             userinfo_signed_response_alg = "none";
             token_endpoint_auth_method = "none";
           }
+
+          {
+            client_id = "opencloud-android";
+            client_name = "openCloud";
+            public = true;
+            authorization_policy = "two_factor";
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            scopes = ["openid" "offline_access" "groups" "profile" "email"];
+            redirect_uris = ["oc://android.opencloud.eu"];
+            response_types = ["code"];
+            grant_types = ["authorization_code" "refresh_token"];
+            access_token_signed_response_alg = "RS256";
+            userinfo_signed_response_alg = "none";
+            token_endpoint_auth_method = "none";
+          }
+
+          {
+            client_id = "immich";
+            client_name = "Immich";
+            client_secret = "$pbkdf2-sha512$310000$8wzaf7GnGHwMN8XjRyMUKg$VfzHMJyEX2zja1VvvL/Q0LWcAkQ9AGgbDHDjYCSLFhv586PyUZJJkoJ6IVqi/HW15BD1NKYsaJlSlFe15pJOvw";
+            public = false;
+            authorization_policy = "two_factor";
+            redirect_uris = [
+              "https://img.0x3b.sh/auth/login"
+              "https://img.0x3b.sh/user-settings"
+              "app.immich:///oauth-callback" # mobile app
+            ];
+            scopes = ["openid" "profile" "email"];
+            response_types = ["code"];
+            grant_types = ["authorization_code"];
+            id_token_signed_response_alg = "RS256";
+            userinfo_signed_response_alg = "RS256";
+            token_endpoint_auth_method = "client_secret_post";
+          }
         ];
       };
 
