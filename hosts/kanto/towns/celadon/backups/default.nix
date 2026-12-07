@@ -1,4 +1,4 @@
-{...}: {
+{lib, ...}: {
   services.borgmatic = {
     enable = true;
 
@@ -18,7 +18,7 @@
       repositories = [
         {
           path = "ssh://n5sl1kr8@n5sl1kr8.repo.borgbase.com/./repo";
-          label = "naglfar on BorgBase";
+          label = "celadon on BorgBase";
         }
       ];
 
@@ -37,4 +37,7 @@
       keep_monthly = 12;
     };
   };
+
+  # We use agenix-rekey this is unnessecary.
+  systemd.services.borgmatic.serviceConfig.LoadCredentialEncrypted = lib.mkForce "";
 }

@@ -5,6 +5,7 @@
     url = "https://bin.0x3b.sh";
     address = "10.42.0.40";
     port = 9200;
+    stateDir = "/var/lib/opencloud";
 
     environment = {
       OC_INSECURE = "true";

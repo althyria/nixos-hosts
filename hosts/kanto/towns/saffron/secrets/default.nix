@@ -11,5 +11,10 @@
       owner = "serenity";
       group = "users";
     };
+
+    borgmatic-passphrase = {
+      rekeyFile = ./borgmatic-passphrase.age;
+      path = "/etc/borgmatic/passphrase.txt";
+    };
   };
 }

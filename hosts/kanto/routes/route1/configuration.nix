@@ -5,6 +5,10 @@
     ../../../global/common.nix
     # Include services for this host.
     ../../../../modules/services/opencloud
+    # Include backups for this host.
+    ./backups
+    # Include secrets for this host.
+    ./secrets
     # Proxmox LXC.
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
   ];

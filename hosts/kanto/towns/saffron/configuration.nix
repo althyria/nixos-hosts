@@ -7,6 +7,8 @@
     ../../../../modules/containers/opengist
     # Include services for this host.
     ../../../../modules/services/forgejo
+    # Include backups for this host.
+    ./backups
     # Include our secrets for this host.
     ./secrets
     # Proxmox LXC.

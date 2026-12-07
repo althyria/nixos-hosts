@@ -5,6 +5,8 @@
     ../../../global/common.nix
     # Include services for this host.
     ../../../../modules/services/immich
+    # Include our backups for this host.
+    ./backups
     # Include our secrets for this host.
     ./secrets
     # Proxmox LXC.

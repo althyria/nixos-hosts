@@ -63,5 +63,10 @@
       group = "crowdsec";
       mode = "0400";
     };
+
+    borgmatic-passphrase = {
+      rekeyFile = ./borgmatic-passphrase.age;
+      path = "/etc/borgmatic/passphrase.txt";
+    };
   };
 }

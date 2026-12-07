@@ -6,14 +6,14 @@
     # Global configuration.
     ../../../global/age.nix
     ../../../global/common.nix
-    # Include services for this host.
-    ../../../../modules/services/borgmatic
     # Include containers for this host.
     ../../../../modules/containers/jellyfin.nix
     ../../../../modules/containers/lidarr.nix
     ../../../../modules/containers/prowlarr.nix
     ../../../../modules/containers/radarr.nix
     ../../../../modules/containers/sonarr.nix
+    # Include backups for this host.
+    ./backups
     # Include our secrets for this host.
     ./secrets
     # Include the results of the hardware scan.

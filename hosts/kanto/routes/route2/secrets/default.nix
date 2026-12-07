@@ -5,5 +5,10 @@
       owner = "immich";
       group = "immich";
     };
+
+    borgmatic-passphrase = {
+      rekeyFile = ./borgmatic-passphrase.age;
+      path = "/etc/borgmatic/passphrase.txt";
+    };
   };
 }
