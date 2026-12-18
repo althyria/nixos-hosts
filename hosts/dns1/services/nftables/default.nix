@@ -1,0 +1,46 @@
+{...}: let
+  inherit (import ../../vars.nix) lab;
+in {
+  # NAT and forwarding between the house LAN, the lab and the VPN.
+  networking.nftables = {
+    enable = true;
+
+    tables = {
+      lab-nat = {
+        family = "ip";
+        content = ''
+          chain prerouting {
+            type nat hook prerouting priority dstnat; policy accept;
+
+            # Upstream forwards WAN 80/443 to the Pi's house address; hand them to Traefik
+            iifname "wlan0" ip daddr ${lab.house} tcp dport { 80, 443 } dnat to ${lab.traefik}
+
+            # Force lab DNS through Pi-hole. Traefik is exempt so its DNS-01
+            # checks can reach the public resolvers it is configured with.
+            iifname "eth0" ip saddr != ${lab.traefik} ip daddr != ${lab.gateway} \
+              meta l4proto { tcp, udp } th dport 53 dnat to ${lab.gateway}
+          }
+
+          chain postrouting {
+            type nat hook postrouting priority srcnat; policy accept;
+            iifname { "eth0", "wg0" } oifname "wlan0" masquerade
+          }
+        '';
+      };
+
+      lab-fw = {
+        family = "inet";
+        content = ''
+          # Forwarding is still open, as it is today. Block DNS-over-TLS from the lab.
+          # Tighten later: policy drop + explicit allows
+          # (house -> lab, wg0 -> lab, lab -> wlan0).
+          chain forward {
+            type filter hook forward priority filter; policy accept;
+            iifname "eth0" tcp dport 853 drop
+            iifname "eth0" udp dport 853 drop
+          }
+        '';
+      };
+    };
+  };
+}

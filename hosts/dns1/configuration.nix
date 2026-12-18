@@ -1,0 +1,91 @@
+{
+  lib,
+  config,
+  ...
+}: let
+  inherit (import ./vars.nix) lab wifiSsid;
+in {
+  imports = [
+    # Global configuration.
+    ../global/age.nix
+    ../global/common.nix
+    # Include services for this host.
+    ./services/wireguard
+    ./services/firewall
+    ./services/nftables
+    ./services/unbound
+    ./services/sinkhole
+    # Include our secrets for this host.
+    ./secrets
+    # No hardware scan, the sd-image module in flake.nix mounts by label.
+  ];
+
+  # Boot with extlinux and route between the lab, house and VPN.
+  boot = {
+    loader = {
+      grub.enable = false;
+      generic-extlinux-compatible.enable = true;
+    };
+    kernel.sysctl."net.ipv4.ip_forward" = 1;
+    # The sd-image base profile enables ZFS, we only boot off ext4.
+    supportedFilesystems.zfs = lib.mkForce false;
+  };
+
+  # Let networkd own all addressing, every interface is static.
+  networking = {
+    hostName = "dns1";
+    useNetworkd = true;
+    useDHCP = false;
+    # The Pi 4 NIC would be named end0, keep eth0 and wlan0 as the firewall expects.
+    usePredictableInterfaceNames = false;
+  };
+
+  # The Pi's WiFi chip needs non-free firmware.
+  hardware.enableRedistributableFirmware = true;
+
+  # Connect to the house WiFi with iwd.
+  networking.wireless.iwd = {
+    enable = true;
+    settings = {
+      General.EnableNetworkConfiguration = false; # networkd owns addressing
+      Settings.AutoConnect = true;
+    };
+  };
+
+  # The Pi uses its own Pi-hole. resolved would fight FTL for port 53.
+  services.resolved.enable = false;
+  networking.nameservers = lib.mkForce ["127.0.0.1"];
+
+  # Close the PAM password path that common.nix leaves open.
+  services.openssh.settings.KbdInteractiveAuthentication = false;
+
+  systemd = {
+    network.enable = true;
+
+    # iwd only reads credentials from its state dir, so copy the secret in on start.
+    services.iwd.preStart = ''
+      install -Dm600 ${config.age.secrets.wifi-psk.path} /var/lib/iwd/${wifiSsid}.psk
+    '';
+
+    network.networks = {
+      # Uplink to the house LAN, the only route out.
+      "10-wlan0" = {
+        matchConfig.Name = "wlan0";
+        address = ["${lab.house}/24"];
+        gateway = [lab.houseGateway];
+        linkConfig.RequiredForOnline = "routable";
+      };
+
+      # The lab LAN. Keep the address up even when the switch is unplugged.
+      "20-lan" = {
+        matchConfig.Name = "eth0";
+        address = ["${lab.gateway}/24"];
+        networkConfig.ConfigureWithoutCarrier = true;
+        linkConfig.RequiredForOnline = "no";
+      };
+    };
+  };
+
+  # Don't change this ...
+  system.stateVersion = "26.05";
+}
