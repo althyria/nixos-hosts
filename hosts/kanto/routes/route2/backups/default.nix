@@ -12,6 +12,12 @@
         "/var/lib/immich/encoded-video/*"
       ];
 
+      postgresql_databases = [{
+        name = "immich";
+        format = "custom";
+        username = "postgres";
+      }];
+
       # Our borgbase rrepository.
       repositories = [
         {

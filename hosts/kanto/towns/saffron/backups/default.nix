@@ -8,6 +8,14 @@
         "/var/lib/opengist"
         "/var/lib/forgejo"
       ];
+      exclude_patterns = [
+        "/var/lib/forgejo/data/forgejo.db"
+      ];
+
+      sqlite_databases = [{
+        name = "forgejo";
+        path = "/var/lib/forgejo/data/forgejo.db";
+      }];
 
       # Our borgbase rrepository.
       repositories = [

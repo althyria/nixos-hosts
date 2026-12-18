@@ -11,13 +11,6 @@
     settings = {
       server.externalDomain = "https://img.0x3b.sh";
       machineLearning.enabled = false;
-
-      backup.database = {
-        enabled = true;
-        cronExpression = "0 02 * * *";
-        keepLastAmount = 14;
-      };
-
       passwordLogin.enabled = true; # set false only after OAuth works
       oauth = {
         enabled = true;

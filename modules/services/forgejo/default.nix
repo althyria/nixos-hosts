@@ -12,15 +12,6 @@
       passwordFile = config.age.secrets.forgejo-dbpassword.path;
     };
 
-    dump = {
-      enable = true;
-      file = "forgejo-dump";
-      age = "4w";
-      interval = "01:00";
-      type = "tar.gz";
-      backupDir = "/var/lib/forgejo/dump";
-    };
-
     settings = {
       server = {
         DOMAIN = "git.0x3b.sh";
