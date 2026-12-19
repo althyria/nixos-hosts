@@ -1,9 +1,27 @@
 {
+  lib,
   pkgs,
   config,
   inputs,
   ...
-}: {
+}: let
+  inherit (config.services.crowdsec) name settings enrollKeyFile;
+
+  # Every log line needs these two to reach a scenario, but no collection pulls them in.
+  parsers = [
+    "crowdsecurity/syslog-logs"
+    "crowdsecurity/dateparse-enrich"
+  ];
+
+  collections = [
+    "LePresidente/authelia"
+    "crowdsecurity/traefik"
+    "crowdsecurity/http-cve"
+    "crowdsecurity/base-http-scenarios"
+    "crowdsecurity/appsec-virtual-patching"
+    "crowdsecurity/appsec-generic-rules"
+  ];
+in {
   imports = [
     inputs.crowdsec.nixosModules.crowdsec
   ];
@@ -37,53 +55,59 @@
     };
   };
 
-  systemd.services.crowdsec.serviceConfig = {
-    LoadCredential = [
-      "bouncer-key:${config.age.secrets.crowdsec-bouncer-key.path}"
-    ];
-    ExecStartPre = let
-      bouncer = pkgs.writeShellScript "register-bouncer" ''
-        set -eu
-        set -o pipefail
-        cscli hub update
+  systemd.services.crowdsec = {
+    # Traefik blocks everything while we're down, so never give up on restarting.
+    startLimitIntervalSec = 0;
 
-        if ! cscli bouncers list | grep -q "traefik-bouncer"; then
-          cscli bouncers add "traefik-bouncer" \
-            --key "$(cat "$CREDENTIALS_DIRECTORY/bouncer-key")"
-        fi
-      '';
-      install-scenario = pkgs.writeShellScript "install-scenraio" ''
-        set -eu
-        set -o pipefail
-        cscli hub update
+    serviceConfig = {
+      RestartSec = "10s";
+      # A first start downloads every collection, which can outlast the default 90s.
+      TimeoutStartSec = "5min";
+      LoadCredential = [
+        "bouncer-key:${config.age.secrets.crowdsec-bouncer-key.path}"
+      ];
 
-        if ! cscli collections list | grep -q "LePresidente/authelia"; then
-          cscli collections install "LePresidente/authelia"
-        fi
+      # Replaces the upstream setup script, which won't start without the hub.
+      ExecStartPre = lib.mkForce [
+        (pkgs.writeShellScript "crowdsec-setup" ''
+          set -eu
+          set -o pipefail
 
-        if ! cscli collections list | grep -q "crowdsecurity/traefik"; then
-          cscli collections install "crowdsecurity/traefik"
-        fi
+          # Register with the local and central API on first start.
+          if [ ! -s "${settings.api.client.credentials_path}" ]; then
+            cscli machines add "${name}" --auto
+          fi
 
-        if ! cscli collections list | grep -q "crowdsecurity/http-cve"; then
-          cscli collections install "crowdsecurity/http-cve"
-        fi
+          if ! grep -q password "${settings.api.server.online_client.credentials_path}"; then
+            cscli capi register
+          fi
 
-        if ! cscli collections list | grep -q "crowdsecurity/base-http-scenarios"; then
-          cscli collections install "crowdsecurity/base-http-scenarios"
-        fi
+          # An outdated hub index beats not starting at all.
+          timeout 20 cscli hub update || echo "hub update failed, using the existing index"
 
-        if ! cscli collections list | grep -q "crowdsecurity/appsec-virtual-patching"; then
-          cscli collections install "crowdsecurity/appsec-virtual-patching"
-        fi
+          if [ ! -e "${settings.api.server.console_path}" ]; then
+            timeout 20 cscli console enroll "$(cat "${enrollKeyFile}")" --name "${name}" \
+              || echo "console enrollment failed, retrying on next start"
+          fi
 
-        if ! cscli collections list | grep -q "crowdsecurity/appsec-generic-rules"; then
-          cscli collections install "crowdsecurity/appsec-generic-rules"
-        fi
-      '';
-    in [
-      "${bouncer}"
-      "${install-scenario}"
-    ];
+          if ! cscli bouncers list -o raw | grep "^traefik-bouncer," > /dev/null; then
+            cscli bouncers add "traefik-bouncer" \
+              --key "$(cat "$CREDENTIALS_DIRECTORY/bouncer-key")"
+          fi
+
+          for parser in ${lib.escapeShellArgs parsers}; do
+            if ! cscli parsers list -o raw | grep "^$parser," > /dev/null; then
+              cscli parsers install "$parser"
+            fi
+          done
+
+          for collection in ${lib.escapeShellArgs collections}; do
+            if ! cscli collections list -o raw | grep "^$collection," > /dev/null; then
+              cscli collections install "$collection"
+            fi
+          done
+        '')
+      ];
+    };
   };
 }

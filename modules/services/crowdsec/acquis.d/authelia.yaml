@@ -1,5 +1,5 @@
-filenames:
-  - /var/log/autherila/authelia.log
+source: journalctl
+journalctl_filter:
+  - _SYSTEMD_UNIT=authelia-main.service
 labels:
-  type: authelia
-poll_without_inotify: false
+  type: syslog
