@@ -8,7 +8,8 @@
       ];
       volumes = [
         # Media library
-        "/srv/multimedia:/data:rw"
+        # rslave, so a late or restarted seedbox mount shows up in the container
+        "/srv/multimedia:/data:rw,rslave"
         # Container data
         "/srv/containers/sonarr:/config:rw"
       ];
