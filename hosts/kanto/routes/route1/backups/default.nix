@@ -6,6 +6,8 @@
       # Directories to backup to BorgBase.
       source_directories = [
         "/var/lib/opencloud"
+        # Generated on first start, holds the secrets our data depends on.
+        "/etc/opencloud/opencloud.yaml"
       ];
 
       # Our borgbase rrepository.

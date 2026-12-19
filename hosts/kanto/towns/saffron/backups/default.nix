@@ -10,12 +10,19 @@
       ];
       exclude_patterns = [
         "/var/lib/forgejo/data/forgejo.db"
+        "/var/lib/opengist/opengist.db*"
       ];
 
-      sqlite_databases = [{
-        name = "forgejo";
-        path = "/var/lib/forgejo/data/forgejo.db";
-      }];
+      sqlite_databases = [
+        {
+          name = "forgejo";
+          path = "/var/lib/forgejo/data/forgejo.db";
+        }
+        {
+          name = "opengist";
+          path = "/var/lib/opengist/opengist.db";
+        }
+      ];
 
       # Our borgbase rrepository.
       repositories = [

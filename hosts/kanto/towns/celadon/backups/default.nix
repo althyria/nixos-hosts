@@ -14,6 +14,37 @@
         "/srv/containers/sonarr"
       ];
 
+      # Use hook and exclude raw files.
+      sqlite_databases = [
+        {
+          name = "jellyfin";
+          path = "/srv/containers/jellyfin/config/data/jellyfin.db";
+        }
+        {
+          name = "prowlarr";
+          path = "/srv/containers/prowlarr/prowlarr.db";
+        }
+        {
+          name = "lidarr";
+          path = "/srv/containers/lidarr/lidarr.db";
+        }
+        {
+          name = "radarr";
+          path = "/srv/containers/radarr/radarr.db";
+        }
+        {
+          name = "sonarr";
+          path = "/srv/containers/sonarr/sonarr.db";
+        }
+      ];
+      exclude_patterns = [
+        "/srv/containers/jellyfin/config/data/jellyfin.db*"
+        "/srv/containers/prowlarr/prowlarr.db*"
+        "/srv/containers/lidarr/lidarr.db*"
+        "/srv/containers/radarr/radarr.db*"
+        "/srv/containers/sonarr/sonarr.db*"
+      ];
+
       # Our borgbase rrepository.
       repositories = [
         {
