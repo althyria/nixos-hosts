@@ -1,4 +1,10 @@
-{lib, ...}: {
+{
+  config,
+  lib,
+  ...
+}: {
+  imports = [../../../../global/borgbase.nix];
+
   services.borgmatic = {
     enable = true;
 
@@ -36,7 +42,7 @@
       compression = "auto,zstd";
       encryption_passphrase = "{credential file /etc/borgmatic/passphrase.txt}";
       archive_name_format = "{hostname}-{now:%Y-%m-%d-%H%M%S}";
-      ssh_command = "ssh -i /root/.ssh/id_ed25519_borg";
+      ssh_command = "ssh -i ${config.age.secrets.borg-ssh-key.path}";
 
       # Number of times to retry a failing backup before giving up.
       retries = 5;

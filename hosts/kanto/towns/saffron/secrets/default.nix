@@ -12,6 +12,8 @@
       group = "users";
     };
 
+    borg-ssh-key.rekeyFile = ./borg-ssh-key.age;
+
     borgmatic-passphrase = {
       rekeyFile = ./borgmatic-passphrase.age;
       path = "/etc/borgmatic/passphrase.txt";
