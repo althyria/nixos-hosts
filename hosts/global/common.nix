@@ -47,6 +47,16 @@
     };
   };
 
+  # Let sudo accept a YubiKey touch through the forwarded SSH agent.
+  # The password stays as a fallback when no agent is available.
+  security.pam = {
+    rssh = {
+      enable = true;
+      settings.cue = true;
+    };
+    services.sudo.rssh = true;
+  };
+
   # Set pi-hole as DNS server.
   networking.search = [ "home.arpa" ];
   networking.nameservers = ["10.42.0.1"];
