@@ -139,6 +139,20 @@
             userinfo_signed_response_alg = "RS256";
             token_endpoint_auth_method = "client_secret_post";
           }
+
+          {
+            client_id = "vaultwarden";
+            client_name = "Vaultwarden";
+            client_secret = "$pbkdf2-sha512$310000$HgBrbr6Qzjs7SwrZLAcojA$xhJm3gQHVZB4vkt4xFX6X0JT1msUjWK0jWzaOnLChp7cGdyhTdo95OAtNGA8r2bmMBTHL7oQJ/mHftFkTfXKvw";
+            public = false;
+            authorization_policy = "two_factor";
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            redirect_uris = ["https://vault.0x3b.sh/identity/connect/oidc-signin"];
+            scopes = ["openid" "offline_access" "profile" "email"];
+            response_types = ["code"];
+            grant_types = ["authorization_code" "refresh_token"];
+          }
         ];
       };
 

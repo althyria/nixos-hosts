@@ -85,5 +85,13 @@
       ];
       service = "immich";
     };
+
+    vaultwarden = {
+      rule = "Host(`vault.0x3b.sh`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "vaultwarden";
+    };
   };
 }

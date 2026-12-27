@@ -1,0 +1,21 @@
+{config, ...}: {
+  services.vaultwarden = {
+    enable = true;
+    dbBackend = "sqlite";
+    environmentFile = config.age.secrets.vaultwarden-env.path;
+    config = {
+      DOMAIN = "https://vault.0x3b.sh";
+      ROCKET_ADDRESS = "0.0.0.0";
+      ROCKET_PORT = 8222;
+      SIGNUPS_ALLOWED = false;
+      INVITATIONS_ALLOWED = false;
+      SSO_ENABLED = true;
+      SSO_SIGNUPS_ALLOWED = false; # Authelia users need an existing account
+      SSO_ONLY = false; # keep the master-password login for now
+      SSO_AUTHORITY = "https://auth.0x3b.sh";
+      SSO_SCOPES = "profile email offline_access";
+      SSO_PKCE = true;
+      SSO_CLIENT_ID = "vaultwarden";
+    };
+  };
+}

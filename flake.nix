@@ -133,6 +133,20 @@
           hostname = "route2";
         };
       };
+
+      route3 = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          ./hosts/kanto/routes/route3/configuration.nix
+          agenix.nixosModules.default
+          agenix-rekey.nixosModules.default
+        ];
+        specialArgs = {
+          inherit inputs;
+          hostDir = ./hosts/kanto/routes/route3;
+          hostname = "route3";
+        };
+      };
     };
 
     # SD card images, build with: nix build .#images.dns1

@@ -66,5 +66,12 @@
         {url = "http://route2.home.arpa:2283";}
       ];
     };
+
+    vaultwarden = {
+      middlewares = ["lan-only"];
+      loadBalancer.servers = [
+        {url = "http://route3.home.arpa:8222";}
+      ];
+    };
   };
 }
