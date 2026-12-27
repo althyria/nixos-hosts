@@ -1,0 +1,19 @@
+diff --git a/Jellyfin.Api/Controllers/DynamicHlsController.cs b/Jellyfin.Api/Controllers/DynamicHlsController.cs
+index 049e3f70..e14d133e 100644
+--- a/Jellyfin.Api/Controllers/DynamicHlsController.cs
++++ b/Jellyfin.Api/Controllers/DynamicHlsController.cs
+@@ -2032,6 +2032,14 @@ public class DynamicHlsController : BaseJellyfinApiController
+                 if (!string.IsNullOrEmpty(bitStreamArgs))
+                 {
+                     args += " " + bitStreamArgs;
++
++                    // h264_mp4toannexb only adds SPS/PPS to IDR frames. Open-GOP sources also have non-IDR keyframes,
++                    // and a player that seeks to a segment starting with one can't decode it without them.
++                    if (EncodingHelper.IsH264(state.VideoStream)
++                        && string.Equals(EncodingHelper.GetSegmentFileExtension(state.Request.SegmentContainer), ".ts", StringComparison.OrdinalIgnoreCase))
++                    {
++                        args += ",dump_extra";
++                    }
+                 }
+             }
+ 
