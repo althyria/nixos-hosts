@@ -2,14 +2,13 @@
   virtualisation.oci-containers.containers = {
     radarr = {
       autoStart = true;
-      image = "ghcr.io/hotio/radarr:release-6.1.1.10360";
+      image = "ghcr.io/hotio/radarr:release-7.1.2.11103";
       ports = [
         "7878:7878/tcp"
       ];
       volumes = [
         # Media library
-        # rslave, so a late or restarted seedbox mount shows up in the container
-        "/srv/multimedia:/data:rw,rslave"
+        "/srv/multimedia:/data:rw"
         # Container data
         "/srv/containers/radarr:/config:rw"
       ];

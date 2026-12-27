@@ -18,26 +18,6 @@
       fsType = "ext4";
     };
 
-  fileSystems."/srv/multimedia/seedbox" = 
-    {
-      device = "ultra:/downloads/qbittorrent";
-      fsType = "rclone";
-      options = [
-        "nodev"
-        "nofail"
-        "allow_other"
-        "args2env"
-        "config=/etc/rclone.conf"
-        "vfs-cache-mode=writes"
-        "dir-cache-time=30s"
-        "poll-interval=15s"
-
-        # Ensure network is up to find host
-        "x-systemd.after=network-online.target"
-        "x-systemd.wants=network-online.target"
-      ];
-    };
-
   swapDevices = [ ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

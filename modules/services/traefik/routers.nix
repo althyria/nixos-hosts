@@ -69,6 +69,14 @@
       service = "lidarr";
     };
 
+    qbittorrent = {
+      rule = "Host(`qbittorrent.althyria.dev`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "qbittorrent";
+    };
+
     # Misc
     opencloud = {
       rule = "Host(`bin.0x3b.sh`)";

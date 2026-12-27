@@ -2,7 +2,7 @@
   virtualisation.oci-containers.containers = {
     prowlarr = {
       autoStart = true;
-      image = "ghcr.io/hotio/prowlarr:release-2.3.5.5327";
+      image = "ghcr.io/hotio/prowlarr:release-3.2.1.5871";
       ports = [
         "9696:9696/tcp"
       ];

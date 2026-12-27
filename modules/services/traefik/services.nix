@@ -52,6 +52,13 @@
       ];
     };
 
+    qbittorrent = {
+      middlewares = ["lan-only"];
+      loadBalancer.servers = [
+        {url = "http://celadon.home.arpa:8487";}
+      ];
+    };
+
     # Misc
     opencloud = {
       middlewares = ["lan-only"];

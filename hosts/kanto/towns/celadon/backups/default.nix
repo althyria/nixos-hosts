@@ -18,6 +18,8 @@
         "/srv/containers/lidarr"
         "/srv/containers/radarr"
         "/srv/containers/sonarr"
+        # torrents
+        "/srv/containers/qbittorrent"
       ];
 
       # Use hook and exclude raw files.

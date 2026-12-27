@@ -10,6 +10,7 @@
     ../../../../modules/containers/jellyfin.nix
     ../../../../modules/containers/lidarr.nix
     ../../../../modules/containers/prowlarr.nix
+    ../../../../modules/containers/qbittorrent.nix
     ../../../../modules/containers/radarr.nix
     ../../../../modules/containers/sonarr.nix
     # Include backups for this host.
