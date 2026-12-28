@@ -1,4 +1,7 @@
 {...}: {
+  # Create the data folder as our user, not as root.
+  systemd.tmpfiles.rules = ["d /srv/containers/sonarr 0755 1000 100 -"];
+
   virtualisation.oci-containers.containers = {
     sonarr = {
       autoStart = true;

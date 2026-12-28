@@ -1,4 +1,7 @@
 {...}: {
+  # Create the data folder as our user, not as root.
+  systemd.tmpfiles.rules = ["d /srv/containers/prowlarr 0755 1000 100 -"];
+
   virtualisation.oci-containers.containers = {
     prowlarr = {
       autoStart = true;

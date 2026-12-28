@@ -1,6 +1,9 @@
 {...}: {
-  # Docker would create this as root, and qBittorrent couldn't write to it.
-  systemd.tmpfiles.rules = ["d /srv/multimedia/seedbox 0755 1000 100 -"];
+  # Docker would create these as root, and qBittorrent couldn't write to the seedbox.
+  systemd.tmpfiles.rules = [
+    "d /srv/multimedia/seedbox 0755 1000 100 -"
+    "d /srv/containers/qbittorrent 0755 1000 100 -"
+  ];
 
   virtualisation.oci-containers.containers = {
     qbittorrent = {
