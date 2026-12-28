@@ -33,10 +33,17 @@ in {
     }
   ];
 
+  # Docker would create these as root, and Jellyfin couldn't write to them.
+  systemd.tmpfiles.rules = [
+    "d /srv/containers/jellyfin/config 0755 1000 100 -"
+    "d /srv/containers/jellyfin/cache 0755 1000 100 -"
+  ];
+
   virtualisation.oci-containers.containers = {
     jellyfin = {
       autoStart = true;
       image = "jellyfin/jellyfin:${version}";
+      user = "1000:100";
       ports = [
         "8096:8096/tcp" # HTTP traffic
         "8920:8920/tcp" # HTTPS traffic
@@ -49,10 +56,6 @@ in {
         "/srv/containers/jellyfin/config:/config:rw"
         "/srv/containers/jellyfin/cache:/cache:rw"
       ] ++ map (dll: "${patched}/lib/jellyfin/${dll}:/jellyfin/${dll}:ro") patchedLibraries;
-      environment = {
-        PUID = "1000";
-        PGID = "100";
-      };
       extraOptions = [
         "--group-add=303"
         "--device=/dev/dri/renderD128:/dev/dri/renderD128"
