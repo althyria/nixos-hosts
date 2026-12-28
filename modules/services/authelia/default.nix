@@ -67,8 +67,7 @@
           {
             client_id = "forgejo";
             client_name = "Forgejo";
-            client_secret = "$pbkdf2-sha512$310000$o8TgSYHlette8pIM0/X8gA$p0NSOe3bHrk8NzBUIRp.RTVy2xA8D8giJJtZ/1Io/CBrI.ZXhS/ujxu8aIu2cxHGjFfxlHat1dOvsmsbz7Tr6Q
-"; # hash only
+            client_secret = "$pbkdf2-sha512$310000$o8TgSYHlette8pIM0/X8gA$p0NSOe3bHrk8NzBUIRp.RTVy2xA8D8giJJtZ/1Io/CBrI.ZXhS/ujxu8aIu2cxHGjFfxlHat1dOvsmsbz7Tr6Q"; # hash only
             public = false;
             authorization_policy = "two_factor";
             redirect_uris = ["https://git.0x3b.sh/user/oauth2/authelia/callback"];

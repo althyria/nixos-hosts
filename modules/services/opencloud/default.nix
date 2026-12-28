@@ -24,7 +24,6 @@
       PROXY_CSP_CONFIG_FILE_LOCATION = "/etc/opencloud/csp.yaml";
       WEBFINGER_WEB_OIDC_CLIENT_ID = "opencloud";
       WEBFINGER_WEB_OIDC_CLIENT_SCOPES = "openid profile email groups offline_access";
-      OC_LOG_LEVEL = "debug";
       WEBFINGER_ANDROID_OIDC_CLIENT_ID = "opencloud-android";
       WEBFINGER_ANDROID_OIDC_CLIENT_SCOPES = "openid profile email groups offline_access";
     };

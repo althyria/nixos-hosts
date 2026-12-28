@@ -56,7 +56,7 @@ in {
   services.resolved.enable = false;
   networking.nameservers = lib.mkForce ["127.0.0.1"];
 
-  # Close the PAM password path that common.nix leaves open.
+  # PAM already refuses passwords over SSH, so don't offer the prompt either.
   services.openssh.settings.KbdInteractiveAuthentication = false;
 
   systemd = {

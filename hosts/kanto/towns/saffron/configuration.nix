@@ -30,7 +30,7 @@
   services.fstrim.enable = false;
 
   # Open ports for our services.
-  networking.firewall.allowedTCPPorts = [3000 9200];
+  networking.firewall.allowedTCPPorts = [3000];
 
   # LXC networking needs the firewall opened for sshd explicitly.
   services.openssh.openFirewall = true;
