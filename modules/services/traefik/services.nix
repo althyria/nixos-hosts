@@ -31,6 +31,13 @@
       ];
     };
 
+    navidrome = {
+      middlewares = ["lan-only"];
+      loadBalancer.servers = [
+        {url = "http://celadon.home.arpa:4533";}
+      ];
+    };
+
     sonarr = {
       middlewares = ["lan-only"];
       loadBalancer.servers = [

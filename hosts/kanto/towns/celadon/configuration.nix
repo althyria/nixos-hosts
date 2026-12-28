@@ -9,6 +9,7 @@
     # Include containers for this host.
     ../../../../modules/containers/jellyfin.nix
     ../../../../modules/containers/lidarr.nix
+    ../../../../modules/containers/navidrome.nix
     ../../../../modules/containers/prowlarr.nix
     ../../../../modules/containers/qbittorrent.nix
     ../../../../modules/containers/radarr.nix

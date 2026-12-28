@@ -45,6 +45,14 @@
       service = "jellyfin";
     };
 
+    navidrome = {
+      rule = "Host(`navidrome.althyria.dev`)";
+      entryPoints = [
+        "websecure"
+      ];
+      service = "navidrome";
+    };
+
     sonarr = {
       rule = "Host(`sonarr.althyria.dev`)";
       entryPoints = [

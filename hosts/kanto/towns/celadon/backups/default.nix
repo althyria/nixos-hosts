@@ -13,6 +13,7 @@
       source_directories = [
         # media-player
         "/srv/containers/jellyfin"
+        "/srv/containers/navidrome"
         # *arr
         "/srv/containers/prowlarr"
         "/srv/containers/lidarr"
@@ -27,6 +28,10 @@
         {
           name = "jellyfin";
           path = "/srv/containers/jellyfin/config/data/jellyfin.db";
+        }
+        {
+          name = "navidrome";
+          path = "/srv/containers/navidrome/navidrome.db";
         }
         {
           name = "prowlarr";
@@ -47,6 +52,8 @@
       ];
       exclude_patterns = [
         "/srv/containers/jellyfin/config/data/jellyfin.db*"
+        "/srv/containers/navidrome/navidrome.db*"
+        "/srv/containers/navidrome/cache"
         "/srv/containers/prowlarr/prowlarr.db*"
         "/srv/containers/lidarr/lidarr.db*"
         "/srv/containers/radarr/radarr.db*"
