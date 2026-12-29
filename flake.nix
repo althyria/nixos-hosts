@@ -58,6 +58,9 @@
         };
       };
 
+    # Our own modules, which other flakes can use too.
+    nixosModules = import ./modules/nixos;
+
     # SD card images, built with `nix build .#images.dns1`.
     images = {
       dns1 = self.nixosConfigurations.dns1-bootstrap.config.system.build.sdImage;

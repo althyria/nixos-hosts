@@ -2,10 +2,9 @@
   imports = [
     # Proxmox LXC
     ../../../common/optional/lxc.nix
-    # Containers
-    ../../../common/containers/opengist
     # Services
     ../../../common/services/forgejo.nix
+    ../../../common/services/opengist
     # Backups
     ./backups.nix
     # Secrets

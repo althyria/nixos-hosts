@@ -10,11 +10,13 @@
   }:
     inputs.nixpkgs.lib.nixosSystem {
       inherit system;
-      modules = [
-        (hostDir + "/configuration.nix")
-        ../hosts/common/global/age.nix
-        ../hosts/common/global/common.nix
-      ];
+      modules =
+        [
+          (hostDir + "/configuration.nix")
+          ../hosts/common/global/age.nix
+          ../hosts/common/global/common.nix
+        ]
+        ++ builtins.attrValues inputs.self.nixosModules;
       specialArgs = {inherit inputs lab hostDir hostname;};
     };
 }
