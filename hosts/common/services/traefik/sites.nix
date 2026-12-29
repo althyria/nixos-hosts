@@ -45,6 +45,11 @@
       url = "http://celadon.home.arpa:8686";
       middleware = "lan-only";
     };
+    prowlarr = {
+      domain = "prowlarr.althyria.dev";
+      url = "http://celadon.home.arpa:9696";
+      middleware = "lan-only";
+    };
     seerr = {
       domain = "seerr.althyria.dev";
       url = "http://celadon.home.arpa:5055";
