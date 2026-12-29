@@ -6,8 +6,6 @@
     ../../../common/services/mpd.nix
     # Include backups for this host.
     ./backups.nix
-    # Include our secrets for this host.
-    ./secrets
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     # Include the disk layout, partitioned by disko.

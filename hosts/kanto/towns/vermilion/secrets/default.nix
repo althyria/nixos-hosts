@@ -63,12 +63,5 @@
       group = "crowdsec";
       mode = "0400";
     };
-
-    borg-ssh-key.rekeyFile = ./borg-ssh-key.age;
-
-    borgmatic-passphrase = {
-      rekeyFile = ./borgmatic-passphrase.age;
-      path = "/etc/borgmatic/passphrase.txt";
-    };
   };
 }

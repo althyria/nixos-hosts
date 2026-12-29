@@ -6,8 +6,6 @@
     ../../../common/services/opencloud.nix
     # Include backups for this host.
     ./backups.nix
-    # Include secrets for this host.
-    ./secrets
   ];
 
   # Open ports for our services.
