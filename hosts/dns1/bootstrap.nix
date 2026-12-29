@@ -3,7 +3,7 @@
   # rekey our secrets, then deploy the real configuration over the top.
   imports = [
     # Global configuration.
-    ../global/common.nix
+    ../common/global/common.nix
   ];
 
   networking.hostName = "dns1";

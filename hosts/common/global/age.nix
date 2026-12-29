@@ -10,10 +10,10 @@
     # A path, not a string, so the key is read and the host dir isn't hashed.
     hostPubkey = hostDir + "/ssh_host_ed25519_key.pub";
     masterIdentities = [
-      "${inputs.self}/hosts/global/agenix-rekey.pub"
+      "${inputs.self}/keys/agenix-rekey.pub"
     ];
     storageMode = "local";
-    localStorageDir = ./. + "/secrets/rekeyed/${hostname}";
+    localStorageDir = ../../../secrets/rekeyed + "/${hostname}";
   };
 
   # Secret decryption configuration

@@ -1,12 +1,12 @@
 {modulesPath, ...}: {
   imports = [
     # Global configuration.
-    ../../../global/age.nix
-    ../../../global/common.nix
+    ../../../common/global/age.nix
+    ../../../common/global/common.nix
     # Include services for this host.
-    ../../../../modules/services/opencloud
+    ../../../common/services/opencloud.nix
     # Include backups for this host.
-    ./backups
+    ./backups.nix
     # Include secrets for this host.
     ./secrets
     # Proxmox LXC.

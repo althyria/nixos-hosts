@@ -7,14 +7,14 @@
 in {
   imports = [
     # Global configuration.
-    ../global/age.nix
-    ../global/common.nix
+    ../common/global/age.nix
+    ../common/global/common.nix
     # Include services for this host.
-    ./services/wireguard
-    ./services/firewall
-    ./services/nftables
-    ./services/unbound
-    ./services/sinkhole
+    ./services/wireguard.nix
+    ./services/firewall.nix
+    ./services/nftables.nix
+    ./services/unbound.nix
+    ./services/sinkhole.nix
     # Include our secrets for this host.
     ./secrets
     # No hardware scan, the sd-image module in flake.nix mounts by label.

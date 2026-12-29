@@ -1,5 +1,5 @@
 {lib, ...}: let
-  inherit (import ../../vars.nix) lab;
+  inherit (import ../vars.nix) lab;
 in {
   # Pi-hole: ad blocking DNS and DHCP for the lab.
   services.pihole-ftl = {

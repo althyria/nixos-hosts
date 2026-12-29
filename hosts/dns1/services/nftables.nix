@@ -1,5 +1,5 @@
 {...}: let
-  inherit (import ../../vars.nix) lab;
+  inherit (import ../vars.nix) lab;
 in {
   # NAT and forwarding between the house LAN, the lab and the VPN.
   networking.nftables = {

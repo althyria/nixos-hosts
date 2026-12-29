@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  imports = [../../../../global/borgbase.nix];
+  imports = [../../../common/optional/borgbase.nix];
 
   services.borgmatic = {
     enable = true;
@@ -11,16 +11,24 @@
     settings = {
       # Directories to backup to BorgBase.
       source_directories = [
-        "/var/lib/opencloud"
-        # Generated on first start, holds the secrets our data depends on.
-        "/etc/opencloud/opencloud.yaml"
+        "/var/lib/immich"
       ];
+      exclude_patterns = [
+        "/var/lib/immich/thumbs/*"
+        "/var/lib/immich/encoded-video/*"
+      ];
+
+      postgresql_databases = [{
+        name = "immich";
+        format = "custom";
+        username = "postgres";
+      }];
 
       # Our borgbase rrepository.
       repositories = [
         {
-          path = "ssh://gwqqfm0h@gwqqfm0h.repo.borgbase.com/./repo";
-          label = "route1 on BorgBase";
+          path = "ssh://qgzch88i@qgzch88i.repo.borgbase.com/./repo";
+          label = "route2 on BorgBase";
         }
       ];
 

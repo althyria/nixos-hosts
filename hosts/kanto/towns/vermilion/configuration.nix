@@ -1,14 +1,14 @@
 {modulesPath, ...}: {
   imports = [
     # Global configuration.
-    ../../../global/age.nix
-    ../../../global/common.nix
+    ../../../common/global/age.nix
+    ../../../common/global/common.nix
     # Include services for this host.
-    ../../../../modules/services/traefik
-    ../../../../modules/services/crowdsec
-    ../../../../modules/services/authelia
+    ../../../common/services/traefik
+    ../../../common/services/crowdsec
+    ../../../common/services/authelia
     # Include backups for this host.
-    ./backups
+    ./backups.nix
     # Include our secrets for this host.
     ./secrets
     # Proxmox LXC.

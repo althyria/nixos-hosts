@@ -3,7 +3,7 @@
   lib,
   ...
 }: let
-  inherit (import ../../vars.nix) wgSubnet wgPeers;
+  inherit (import ../vars.nix) wgSubnet wgPeers;
 in {
   # Remote access into the lab, replaces PiVPN.
   networking.wireguard.interfaces.wg0 = {

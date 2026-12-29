@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  imports = [../../../../global/borgbase.nix];
+  imports = [../../../common/optional/borgbase.nix];
 
   services.borgmatic = {
     enable = true;

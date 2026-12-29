@@ -1,14 +1,14 @@
 {modulesPath, ...}: {
   imports = [
     # Global configuration.
-    ../../../global/age.nix
-    ../../../global/common.nix
+    ../../../common/global/age.nix
+    ../../../common/global/common.nix
     # Include containers for this host.
-    ../../../../modules/containers/opengist
+    ../../../common/containers/opengist
     # Include services for this host.
-    ../../../../modules/services/forgejo
+    ../../../common/services/forgejo.nix
     # Include backups for this host.
-    ./backups
+    ./backups.nix
     # Include our secrets for this host.
     ./secrets
     # Proxmox LXC.

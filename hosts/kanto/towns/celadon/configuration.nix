@@ -1,23 +1,14 @@
-{
-  pkgs,
-  ...
-}: {
+{...}: {
   imports = [
     # Global configuration.
-    ../../../global/age.nix
-    ../../../global/common.nix
+    ../../../common/global/age.nix
+    ../../../common/global/common.nix
     # Include containers for this host.
-    ../../../../modules/containers/jellyfin.nix
-    ../../../../modules/containers/lidarr.nix
-    ../../../../modules/containers/navidrome.nix
-    ../../../../modules/containers/prowlarr.nix
-    ../../../../modules/containers/qbittorrent.nix
-    ../../../../modules/containers/radarr.nix
-    ../../../../modules/containers/sonarr.nix
+    ../../../common/containers/media-stack
     # Include services for this host.
-    ../../../../modules/services/mpd
+    ../../../common/services/mpd.nix
     # Include backups for this host.
-    ./backups
+    ./backups.nix
     # Include our secrets for this host.
     ./secrets
     # Include the results of the hardware scan.
@@ -47,17 +38,6 @@
     };
     # Implementation to use for containers
     oci-containers.backend = "docker";
-  };
-
-  # Create network for our media-stack.
-  systemd.services.init-media-stack-network = {
-    description = "Create media-stack docker network";
-    after = ["network.target"];
-    wantedBy = ["multi-user.target"];
-    serviceConfig.Type = "oneshot";
-    script = ''
-      ${pkgs.docker}/bin/docker network create media-stack || true
-    '';
   };
 
   # Don't change this ...
