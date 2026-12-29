@@ -1,7 +1,7 @@
 {pkgs, ...}: let
   version = "12.4";
 
-  patched = pkgs.callPackage ../../../../pkgs/jellyfin {};
+  patched = pkgs.jellyfin-patched;
 
   # Only the libraries our patches touch, the rest comes from the official image.
   patchedLibraries = [

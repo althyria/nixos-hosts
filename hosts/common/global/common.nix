@@ -4,10 +4,17 @@
   lab,
   ...
 }: {
-  nix.settings = {
-    trusted-users = ["serenity"];
-    experimental-features = ["nix-command" "flakes"];
+  nix = {
+    # Everything comes from our flake.
+    channel.enable = false;
+
+    settings = {
+      trusted-users = ["serenity"];
+      experimental-features = ["nix-command" "flakes"];
+    };
   };
+
+  nixpkgs.overlays = builtins.attrValues inputs.self.overlays;
 
   users.users.serenity = {
     isNormalUser = true;

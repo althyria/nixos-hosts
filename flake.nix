@@ -65,16 +65,24 @@
     images = {
       dns1 = self.nixosConfigurations.dns1-bootstrap.config.system.build.sdImage;
     };
+
+    # Our own packages, and the overlays that give them to our hosts.
+    packages.x86_64-linux = import ./pkgs nixpkgs.legacyPackages.x86_64-linux;
+    overlays = import ./overlays;
   }
 
-  # Provides `agenix rekey` in `nix develop`.
-  // flake-utils.lib.eachDefaultSystem (system: rec {
+  // flake-utils.lib.eachDefaultSystem (system: let
     pkgs = import nixpkgs {
       inherit system;
       overlays = [ agenix-rekey.overlays.default ];
     };
+  in {
+    # Provides `agenix rekey` in `nix develop`.
     devShells.default = pkgs.mkShell {
       packages = [ pkgs.agenix-rekey ];
     };
+
+    # Formats every Nix file with `nix fmt .`.
+    formatter = pkgs.alejandra;
   });
 }
