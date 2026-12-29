@@ -1,0 +1,92 @@
+# nixos-hosts
+
+NixOS configuration for our home lab: Proxmox guests and a Raspberry Pi.
+Open work is in `TODO.md`, which stays out of git. Keep it to things still to do.
+
+## Network
+
+```
+internet
+   |
+Asus router, 192.168.50.1 ---- house LAN, 192.168.50.0/24
+   |  forwards 80 and 443 to dns1
+   |
+   |  WiFi (wlan0, 192.168.50.2)
+dns1, Raspberry Pi 4 --------- WireGuard (wg0), 10.161.158.0/24, no peers yet
+   |  wired (eth0, 10.42.0.1)
+   |
+lab LAN, 10.42.0.0/24
+   |
+kanto, Proxmox
+   |-- vermilion  town, LXC   Traefik, Authelia, CrowdSec
+   |-- celadon    town, VM    Jellyfin, Navidrome, the *arrs, qBittorrent, MPD
+   |-- saffron    town, LXC   Forgejo, Opengist
+   |-- route1     route, LXC  OpenCloud
+   |-- route2     route, LXC  Immich
+   `-- route3     route, LXC  Vaultwarden
+```
+
+- **dns1** is the lab's gateway, DNS (Pi-hole, then Unbound) and DHCP. Its WiFi is the lab's
+  only way out, so if it breaks, every other host loses internet and names. Deploy it last.
+- **Web traffic** goes to Traefik on vermilion, which passes it on to `<host>.home.arpa`.
+- **Peer traffic** for qBittorrent, port 32372, goes from dns1 straight to celadon.
+- **MPD** and its music share are open to the house LAN only, without Traefik.
+- **DNS** from the lab is forced through Pi-hole, except for Traefik's certificate checks.
+
+Addresses live in `lab.nix`, and those on the house side in `hosts/dns1/vars.nix`. Use them from
+there instead of repeating them. Statics are below `10.42.0.100`, DHCP hands out `.100` to `.200`.
+
+## Layout
+
+| Path | What goes in it |
+|---|---|
+| `hosts/<region>/towns/<name>` | a host that runs several services |
+| `hosts/<region>/routes/<name>` | a host that runs one service |
+| `hosts/dns1` | the Pi, which isn't part of a region |
+| `hosts/common/global` | what every host gets |
+| `hosts/common/optional` | what a host can import: `lxc`, `borgmatic` |
+| `hosts/common/services`, `containers` | our own setup of a service, on once imported |
+| `modules/nixos` | reusable modules with options, off until enabled, nothing of ours in them |
+| `pkgs`, `overlays` | our own packages, and changes to those in nixpkgs |
+| `lib` | `mkHost`, which builds a host from its folder |
+
+A region is a Proxmox host. Kanto is the first, and the next one gets its own region on the same
+network. Regions, towns and routes mean something, so don't flatten them.
+
+## Conventions
+
+- **Domains:** shared media is on `althyria.dev`, personal and secure services on `0x3b.sh`.
+- **Access:** every site in `traefik/sites.nix` is `lan-only`, unless we decide to make it public
+  with `crowdsec`.
+- **Data:** native services use `/var/lib`, celadon's containers `/srv/containers`, and big disks
+  their own folder in `/srv`.
+- **Containers** run as `1000:100`, and tmpfiles creates their folders for that user.
+- **Ports** are opened in the file of the service that needs them.
+- **Databases** are dumped by borgmatic, never copied live. Add them to the host's `backups.nix`.
+- **Comments** are full sentences that say why. Lists of imports get a short heading.
+- **Commits** have a short lowercase title, with `- ` bullets directly below it.
+
+## Commands
+
+- `just build <host>` and `just deploy <host>`, which needs a YubiKey touch
+- `nix fmt .` formats everything
+- `nix build .#jellyfin-patched` builds one of our packages
+- `nix develop`, then `agenix rekey` after changing a secret or adding a host, needs the YubiKey
+
+Flakes only see files git knows about, so `git add` new ones before building.
+
+A refactor shouldn't change what we run. Compare every host before and after:
+`nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath`
+
+## Adding things
+
+- **A service:** its file in `hosts/common/services`, an import on the host, a site in
+  `sites.nix`, and its data in the host's `backups.nix`.
+- **A host:** its address in `lab.nix`, its folder in `flake.nix`, its SSH host key next to its
+  configuration, then rekey.
+
+## Careful
+
+- Never change `system.stateVersion`.
+- The repository is on GitHub. Secrets only go in as `.age` files.
+- Our Jellyfin patches must match the image, so update the image and nixpkgs together.
