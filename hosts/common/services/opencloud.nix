@@ -39,23 +39,37 @@
         oidc_role_mapper = {
           role_claim = "groups";
           role_mapping = [
-            { role_name = "admin"; claim_value = "opencloud-admins"; }
-            { role_name = "user";  claim_value = "opencloud-users"; }
+            {
+              role_name = "admin";
+              claim_value = "opencloud-admins";
+            }
+            {
+              role_name = "user";
+              claim_value = "opencloud-users";
+            }
           ];
         };
       };
 
       csp.directives = {
         child-src = ["'self'"];
-        connect-src = ["'self'" "blob:" "https://auth.0x3b.sh"
+        connect-src = [
+          "'self'"
+          "blob:"
+          "https://auth.0x3b.sh"
           "https://raw.githubusercontent.com/opencloud-eu/awesome-apps/"
-          "https://update.opencloud.eu/"];
+          "https://update.opencloud.eu/"
+        ];
         default-src = ["'none'"];
         font-src = ["'self'"];
         frame-ancestors = ["'self'"];
         frame-src = ["'self'" "blob:" "https://auth.0x3b.sh"];
-        img-src = ["'self'" "data:" "blob:"
-          "https://raw.githubusercontent.com/opencloud-eu/awesome-apps/"];
+        img-src = [
+          "'self'"
+          "data:"
+          "blob:"
+          "https://raw.githubusercontent.com/opencloud-eu/awesome-apps/"
+        ];
         manifest-src = ["'self'"];
         media-src = ["'self'"];
         object-src = ["'self'" "blob:"];

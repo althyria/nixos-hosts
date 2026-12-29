@@ -63,7 +63,7 @@
   };
 
   # Pi-hole on dns1 knows our hosts by name.
-  networking.search = [ "home.arpa" ];
+  networking.search = ["home.arpa"];
   networking.nameservers = [lab.gateway];
 
   time.timeZone = "Australia/Perth";

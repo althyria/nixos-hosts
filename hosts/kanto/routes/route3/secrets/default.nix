@@ -3,4 +3,3 @@
     vaultwarden-env.rekeyFile = ./vaultwarden-env.age;
   };
 }
-

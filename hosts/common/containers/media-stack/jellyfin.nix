@@ -34,13 +34,15 @@ in {
         "8920:8920/tcp" # HTTPS
         "7359:7359/udp" # Client auto-discovery
       ];
-      volumes = [
-        # Media library
-        "/srv/multimedia/library:/media:ro"
-        # Container data
-        "/srv/containers/jellyfin/config:/config:rw"
-        "/srv/containers/jellyfin/cache:/cache:rw"
-      ] ++ map (dll: "${patched}/lib/jellyfin/${dll}:/jellyfin/${dll}:ro") patchedLibraries;
+      volumes =
+        [
+          # Media library
+          "/srv/multimedia/library:/media:ro"
+          # Container data
+          "/srv/containers/jellyfin/config:/config:rw"
+          "/srv/containers/jellyfin/cache:/cache:rw"
+        ]
+        ++ map (dll: "${patched}/lib/jellyfin/${dll}:/jellyfin/${dll}:ro") patchedLibraries;
       extraOptions = [
         "--group-add=303"
         "--device=/dev/dri/renderD128:/dev/dri/renderD128"

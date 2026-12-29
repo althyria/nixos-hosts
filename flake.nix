@@ -22,67 +22,73 @@
     crowdsec.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, agenix-rekey, flake-utils, ... } @ inputs: let
+  outputs = {
+    self,
+    nixpkgs,
+    agenix-rekey,
+    flake-utils,
+    ...
+  } @ inputs: let
     lab = import ./lab.nix;
     inherit (import ./lib {inherit inputs lab;}) mkHost;
-  in {
-    # Tells agenix-rekey which hosts and secrets we have.
-    agenix-rekey = agenix-rekey.configure {
-      userFlake = self;
-      # dns1-bootstrap has no secrets, so it has no age options either.
-      nixosConfigurations = builtins.removeAttrs self.nixosConfigurations ["dns1-bootstrap"];
-    };
-
-    # Every host, named after its directory.
-    nixosConfigurations =
-      nixpkgs.lib.mapAttrs mkHost {
-        dns1 = {
-          hostDir = ./hosts/dns1;
-          system = "aarch64-linux";
-        };
-
-        # Kanto
-        celadon.hostDir = ./hosts/kanto/towns/celadon;
-        saffron.hostDir = ./hosts/kanto/towns/saffron;
-        vermilion.hostDir = ./hosts/kanto/towns/vermilion;
-        route1.hostDir = ./hosts/kanto/routes/route1;
-        route2.hostDir = ./hosts/kanto/routes/route2;
-        route3.hostDir = ./hosts/kanto/routes/route3;
-      }
-      // {
-        # Flash this one first, see hosts/dns1/bootstrap.nix.
-        dns1-bootstrap = nixpkgs.lib.nixosSystem {
-          system = "aarch64-linux";
-          modules = [./hosts/dns1/bootstrap.nix];
-          specialArgs = {inherit inputs lab;};
-        };
+  in
+    {
+      # Tells agenix-rekey which hosts and secrets we have.
+      agenix-rekey = agenix-rekey.configure {
+        userFlake = self;
+        # dns1-bootstrap has no secrets, so it has no age options either.
+        nixosConfigurations = builtins.removeAttrs self.nixosConfigurations ["dns1-bootstrap"];
       };
 
-    # Our own modules, which other flakes can use too.
-    nixosModules = import ./modules/nixos;
+      # Every host, named after its directory.
+      nixosConfigurations =
+        nixpkgs.lib.mapAttrs mkHost {
+          dns1 = {
+            hostDir = ./hosts/dns1;
+            system = "aarch64-linux";
+          };
 
-    # SD card images, built with `nix build .#images.dns1`.
-    images = {
-      dns1 = self.nixosConfigurations.dns1-bootstrap.config.system.build.sdImage;
-    };
+          # Kanto
+          celadon.hostDir = ./hosts/kanto/towns/celadon;
+          saffron.hostDir = ./hosts/kanto/towns/saffron;
+          vermilion.hostDir = ./hosts/kanto/towns/vermilion;
+          route1.hostDir = ./hosts/kanto/routes/route1;
+          route2.hostDir = ./hosts/kanto/routes/route2;
+          route3.hostDir = ./hosts/kanto/routes/route3;
+        }
+        // {
+          # Flash this one first, see hosts/dns1/bootstrap.nix.
+          dns1-bootstrap = nixpkgs.lib.nixosSystem {
+            system = "aarch64-linux";
+            modules = [./hosts/dns1/bootstrap.nix];
+            specialArgs = {inherit inputs lab;};
+          };
+        };
 
-    # Our own packages, and the overlays that give them to our hosts.
-    packages.x86_64-linux = import ./pkgs nixpkgs.legacyPackages.x86_64-linux;
-    overlays = import ./overlays;
-  }
+      # Our own modules, which other flakes can use too.
+      nixosModules = import ./modules/nixos;
 
-  // flake-utils.lib.eachDefaultSystem (system: let
-    pkgs = import nixpkgs {
-      inherit system;
-      overlays = [ agenix-rekey.overlays.default ];
-    };
-  in {
-    # Provides `agenix rekey` in `nix develop`.
-    devShells.default = pkgs.mkShell {
-      packages = [ pkgs.agenix-rekey ];
-    };
+      # SD card images, built with `nix build .#images.dns1`.
+      images = {
+        dns1 = self.nixosConfigurations.dns1-bootstrap.config.system.build.sdImage;
+      };
 
-    # Formats every Nix file with `nix fmt .`.
-    formatter = pkgs.alejandra;
-  });
+      # Our own packages, and the overlays that give them to our hosts.
+      packages.x86_64-linux = import ./pkgs nixpkgs.legacyPackages.x86_64-linux;
+      overlays = import ./overlays;
+    }
+    // flake-utils.lib.eachDefaultSystem (system: let
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [agenix-rekey.overlays.default];
+      };
+    in {
+      # Provides `agenix rekey` in `nix develop`.
+      devShells.default = pkgs.mkShell {
+        packages = [pkgs.agenix-rekey];
+      };
+
+      # Formats every Nix file with `nix fmt .`.
+      formatter = pkgs.alejandra;
+    });
 }
