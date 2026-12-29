@@ -14,6 +14,8 @@
     ../../../../modules/containers/qbittorrent.nix
     ../../../../modules/containers/radarr.nix
     ../../../../modules/containers/sonarr.nix
+    # Include services for this host.
+    ../../../../modules/services/mpd
     # Include backups for this host.
     ./backups
     # Include our secrets for this host.
