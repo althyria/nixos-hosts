@@ -15,7 +15,12 @@ deploy-password *ARGS:
 boot *ARGS:
   NIX_SSHOPTS="-A" nix run nixpkgs#nixos-rebuild -- boot --flake .#{{ARGS}} --target-host {{ARGS}} --sudo
 
-# Compare what our hosts run with what this repo builds. Needs a touch for each host.
+# Look at a host without a touch: version, problems, status <unit> or logs <unit>.
+observe HOST *COMMAND:
+  @ssh -n -F none -i ~/.ssh/observer -o IdentityAgent=none -o BatchMode=yes \
+    -o ConnectTimeout=5 observer@{{HOST}}.home.arpa {{COMMAND}}
+
+# Compare what our hosts run with what this repo builds.
 status *HOSTS:
   #!/usr/bin/env bash
   set -euo pipefail
@@ -31,7 +36,6 @@ status *HOSTS:
     --no-eval-cache --option warn-dirty false \
     .#nixosConfigurations.%.config.system.build.toplevel.outPath)"')
 
-  # One at a time, so we know which host a touch is for.
   for host in $hosts; do
     system=$(awk -v host="$host" '$1 == host {print $2}' <<< "$wanted")
     if [[ -z $system ]]; then
@@ -39,8 +43,7 @@ status *HOSTS:
       continue
     fi
 
-    paths=$(ssh -n -o ConnectTimeout=5 "$host" \
-      readlink -f /run/current-system /nix/var/nix/profiles/system) || paths=""
+    paths=$(just observe "$host" version) || paths=""
 
     case "$paths" in
       "") state="can't log in" ;;

@@ -69,7 +69,9 @@ network. Regions, towns and routes mean something, so don't flatten them.
 ## Commands
 
 - `just build <host>` and `just deploy <host>`, which needs a YubiKey touch
-- `just status` shows which hosts still need a deploy, with a touch for each
+- `just status` shows which hosts still need a deploy
+- `just observe <host> problems`, `status <unit>` or `logs <unit>` looks at a host. It can't
+  change anything, so it needs no touch. Add commands in `hosts/common/global/observer.nix`
 - `nix fmt .` formats everything
 - `nix build .#jellyfin-patched` builds one of our packages
 - `nix develop`, then `agenix rekey` after changing a secret or adding a host, needs the YubiKey
