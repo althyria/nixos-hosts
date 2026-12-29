@@ -69,6 +69,7 @@ network. Regions, towns and routes mean something, so don't flatten them.
 ## Commands
 
 - `just build <host>` and `just deploy <host>`, which needs a YubiKey touch
+- `just status` shows which hosts still need a deploy, with a touch for each
 - `nix fmt .` formats everything
 - `nix build .#jellyfin-patched` builds one of our packages
 - `nix develop`, then `agenix rekey` after changing a secret or adding a host, needs the YubiKey
