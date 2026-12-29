@@ -1,14 +1,12 @@
 {
   lib,
   config,
+  modulesPath,
   ...
 }: let
   inherit (import ./vars.nix) lab wifiSsid;
 in {
   imports = [
-    # Global configuration.
-    ../common/global/age.nix
-    ../common/global/common.nix
     # Include services for this host.
     ./services/wireguard.nix
     ./services/firewall.nix
@@ -17,7 +15,10 @@ in {
     ./services/sinkhole.nix
     # Include our secrets for this host.
     ./secrets
-    # No hardware scan, the sd-image module in flake.nix mounts by label.
+    # Generic aarch64 image, boots the Pi 4 through U-Boot.
+    # Built natively under qemu-user so we hit the binary cache.
+    (modulesPath + "/installer/sd-card/sd-image-aarch64.nix")
+    # No hardware scan, the image mounts by label.
   ];
 
   # Boot with extlinux and route between the lab, house and VPN.

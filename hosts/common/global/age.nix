@@ -1,10 +1,14 @@
 {
-  lib,
   inputs,
   hostDir,
   hostname,
   ...
 }: {
+  imports = [
+    inputs.agenix.nixosModules.default
+    inputs.agenix-rekey.nixosModules.default
+  ];
+
   # YubiKey-based secret rekeying
   age.rekey = {
     # A path, not a string, so the key is read and the host dir isn't hashed.

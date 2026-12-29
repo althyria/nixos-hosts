@@ -1,8 +1,5 @@
-{...}: {
+{inputs, ...}: {
   imports = [
-    # Global configuration.
-    ../../../common/global/age.nix
-    ../../../common/global/common.nix
     # Include containers for this host.
     ../../../common/containers/media-stack
     # Include services for this host.
@@ -13,6 +10,9 @@
     ./secrets
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    # Include the disk layout, partitioned by disko.
+    inputs.disko.nixosModules.disko
+    ./disko.nix
   ];
 
   # Use the systemd-boot EFI boot loader.

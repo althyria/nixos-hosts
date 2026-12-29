@@ -1,9 +1,15 @@
-{lib, ...}: {
+{
+  lib,
+  modulesPath,
+  ...
+}: {
   # First boot image for dns1: just enough to ssh in, grab the host keys and
   # rekey our secrets, then deploy the real configuration over the top.
   imports = [
     # Global configuration.
     ../common/global/common.nix
+    # The same image as the real configuration.
+    (modulesPath + "/installer/sd-card/sd-image-aarch64.nix")
   ];
 
   networking.hostName = "dns1";
