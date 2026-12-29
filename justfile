@@ -54,6 +54,38 @@ status *HOSTS:
     printf '%-10s %s\n' "$host" "$state"
   done
 
+# Compare the pinned container images of a host with their newest release.
+outdated HOST="celadon":
+  #!/usr/bin/env -S nix shell --inputs-from . nixpkgs#jq nixpkgs#skopeo --command bash
+  set -euo pipefail
+
+  images=$(nix eval --json --quiet --option warn-dirty false \
+    .#nixosConfigurations.{{HOST}}.config.virtualisation.oci-containers.containers \
+    --apply 'builtins.mapAttrs (_: container: container.image)')
+
+  newest() {
+    skopeo inspect --override-os linux --override-arch amd64 --no-tags "docker://$1" \
+      | jq -r '.Labels["org.opencontainers.image.version"] // empty'
+  }
+
+  while read -r name image; do
+    ours=${image##*:}
+
+    # hotio calls its stable channel release, everyone else latest.
+    case "$ours" in
+      release-*) channel=release ours=${ours#release-} ;;
+      *) channel=latest ;;
+    esac
+
+    version=$(newest "${image%:*}:$channel") || version=""
+    case "$version" in
+      "") state="can't find the newest version" ;;
+      "$ours") state="up to date" ;;
+      *) state="$version is out" ;;
+    esac
+    printf '%-12s %-14s %s\n' "$name" "$ours" "$state"
+  done < <(jq -r 'to_entries[] | "\(.key) \(.value)"' <<< "$images")
+
 update:
   nix flake update
 

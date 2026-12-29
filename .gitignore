@@ -5,3 +5,4 @@ dns1-image
 .envrc
 .mcp.json
 TODO.md
+.claude/settings.local.json
