@@ -1,6 +1,6 @@
 {
   disko.devices.disk.main = {
-    device = "/dev/sda";   # check with lsblk on the ISO
+    device = "/dev/sda"; # Check with lsblk on the ISO
     type = "disk";
     content = {
       type = "gpt";

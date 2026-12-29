@@ -1,13 +1,13 @@
 {...}: {
   imports = [
-    # Proxmox LXC.
+    # Proxmox LXC
     ../../../common/optional/lxc.nix
-    # Include services for this host.
+    # Services
     ../../../common/services/opencloud.nix
-    # Include backups for this host.
+    # Backups
     ./backups.nix
   ];
 
-  # Don't change this ...
+  # The release this host was installed with, don't change it.
   system.stateVersion = "26.05";
 }

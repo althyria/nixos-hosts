@@ -6,7 +6,7 @@
   # First boot image for dns1: just enough to ssh in, grab the host keys and
   # rekey our secrets, then deploy the real configuration over the top.
   imports = [
-    # Global configuration.
+    # Shared configuration
     ../common/global/common.nix
     # The same image as the real configuration.
     (modulesPath + "/installer/sd-card/sd-image-aarch64.nix")
@@ -20,9 +20,9 @@
   # Same interface names as the real configuration.
   networking.usePredictableInterfaceNames = false;
 
-  # The sd-image base profile enables ZFS, we only boot off ext4.
+  # The image enables ZFS, but we only boot off ext4.
   boot.supportedFilesystems.zfs = lib.mkForce false;
 
-  # Don't change this ...
+  # The release this host was installed with, don't change it.
   system.stateVersion = "26.05";
 }

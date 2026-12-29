@@ -11,7 +11,7 @@
       INVITATIONS_ALLOWED = false;
       SSO_ENABLED = true;
       SSO_SIGNUPS_ALLOWED = false; # Authelia users need an existing account
-      SSO_ONLY = false; # keep the master-password login for now
+      SSO_ONLY = false; # Keep the master password login for now
       SSO_AUTHORITY = "https://auth.0x3b.sh";
       SSO_SCOPES = "profile email offline_access";
       SSO_PKCE = true;

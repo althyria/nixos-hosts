@@ -9,7 +9,7 @@
     inputs.agenix-rekey.nixosModules.default
   ];
 
-  # YubiKey-based secret rekeying
+  # Secrets are encrypted for our YubiKey, and rekeyed for each host's SSH key.
   age.rekey = {
     # A path, not a string, so the key is read and the host dir isn't hashed.
     hostPubkey = hostDir + "/ssh_host_ed25519_key.pub";
@@ -20,7 +20,7 @@
     localStorageDir = ../../../secrets/rekeyed + "/${hostname}";
   };
 
-  # Secret decryption configuration
+  # Hosts decrypt their secrets with their own SSH keys.
   age.identityPaths = [
     "/etc/ssh/ssh_host_rsa_key"
     "/etc/ssh/ssh_host_ed25519_key"

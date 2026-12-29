@@ -1,17 +1,17 @@
 {...}: {
   imports = [
-    # Proxmox LXC.
+    # Proxmox LXC
     ../../../common/optional/lxc.nix
-    # Include containers for this host.
+    # Containers
     ../../../common/containers/opengist
-    # Include services for this host.
+    # Services
     ../../../common/services/forgejo.nix
-    # Include backups for this host.
+    # Backups
     ./backups.nix
-    # Include our secrets for this host.
+    # Secrets
     ./secrets
   ];
 
-  # Don't change this ...
+  # The release this host was installed with, don't change it.
   system.stateVersion = "26.05";
 }

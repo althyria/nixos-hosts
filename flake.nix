@@ -2,22 +2,22 @@
   description = "Proxmox NixOS VMS + LXC";
 
   inputs = {
-    # Follow the unstable branch of nixpkgs
+    # Rolling release, so we get updates early.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # Collection of pure Nix functions
+    # Helpers for building outputs for every system.
     flake-utils.url = "github:numtide/flake-utils";
 
-    # Disk management
+    # Declarative disk layouts, for celadon.
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Automatic rekeying of secrets
+    # Secrets, encrypted for the YubiKey and rekeyed for each host.
     agenix.url = "github:ryantm/agenix";
     agenix-rekey.url = "github:oddlama/agenix-rekey";
     agenix-rekey.inputs.nixpkgs.follows = "nixpkgs";
 
-    # CrowdSecurity
+    # CrowdSec, used instead of the module in nixpkgs.
     crowdsec.url = "git+https://codeberg.org/kampka/nix-flake-crowdsec.git";
     crowdsec.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -26,11 +26,10 @@
     lab = import ./lab.nix;
     inherit (import ./lib {inherit inputs lab;}) mkHost;
   in {
-    # Expose the necessary information in our flake so agenix-rekey
-    # knows where it has too look for secrets and paths.
+    # Tells agenix-rekey which hosts and secrets we have.
     agenix-rekey = agenix-rekey.configure {
       userFlake = self;
-      # dns1-bootstrap is secretless and has no age options.
+      # dns1-bootstrap has no secrets, so it has no age options either.
       nixosConfigurations = builtins.removeAttrs self.nixosConfigurations ["dns1-bootstrap"];
     };
 
@@ -59,13 +58,13 @@
         };
       };
 
-    # SD card images, build with: nix build .#images.dns1
+    # SD card images, built with `nix build .#images.dns1`.
     images = {
       dns1 = self.nixosConfigurations.dns1-bootstrap.config.system.build.sdImage;
     };
   }
 
-    # Setup our devShells for nix develop
+  # Provides `agenix rekey` in `nix develop`.
   // flake-utils.lib.eachDefaultSystem (system: rec {
     pkgs = import nixpkgs {
       inherit system;

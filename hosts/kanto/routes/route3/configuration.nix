@@ -1,13 +1,13 @@
 {...}: {
   imports = [
-    # Proxmox LXC.
+    # Proxmox LXC
     ../../../common/optional/lxc.nix
-    # Include services for this host.
+    # Services
     ../../../common/services/vaultwarden.nix
-    # Include our secrets for this host.
+    # Secrets
     ./secrets
   ];
 
-  # Don't change this ...
+  # The release this host was installed with, don't change it.
   system.stateVersion = "26.05";
 }

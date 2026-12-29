@@ -1,43 +1,39 @@
 {inputs, ...}: {
   imports = [
-    # Include containers for this host.
+    # Containers
     ../../../common/containers/media-stack
-    # Include services for this host.
+    # Services
     ../../../common/services/mpd.nix
-    # Include backups for this host.
+    # Backups
     ./backups.nix
-    # Include the results of the hardware scan.
+    # Hardware scan
     ./hardware-configuration.nix
-    # Include the disk layout, partitioned by disko.
+    # Disk layout
     inputs.disko.nixosModules.disko
     ./disko.nix
   ];
 
-  # Use the systemd-boot EFI boot loader.
   boot.loader = {
     systemd-boot.enable = true;
     efi.canTouchEfiVariables = true;
   };
 
-  # Configure our networking.
   networking = {
     hostName = "celadon";
     useDHCP = true;
   };
 
-  # Add this host's docker group to the user account.
+  # Lets us use docker without sudo.
   users.users.serenity.extraGroups = ["docker"];
 
-  # Manage linux containers
   virtualisation = {
     docker = {
       enable = true;
       liveRestore = false;
     };
-    # Implementation to use for containers
     oci-containers.backend = "docker";
   };
 
-  # Don't change this ...
+  # The release this host was installed with, don't change it.
   system.stateVersion = "25.11";
 }

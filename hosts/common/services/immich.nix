@@ -16,7 +16,7 @@
     settings = {
       server.externalDomain = "https://img.0x3b.sh";
       machineLearning.enabled = false;
-      passwordLogin.enabled = true; # set false only after OAuth works
+      passwordLogin.enabled = true; # Only turn off once OAuth works
       oauth = {
         enabled = true;
         issuerUrl = "https://auth.0x3b.sh";

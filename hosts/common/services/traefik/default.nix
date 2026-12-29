@@ -7,7 +7,7 @@
     ./sites.nix
   ];
 
-  # Reverse proxy and load balancer for HTTP and TCP-based applications
+  # Reverse proxy in front of everything we serve.
   services.traefik = {
     enable = true;
     dataDir = "/var/lib/traefik";
@@ -15,66 +15,60 @@
       config.age.secrets.traefik-env.path
     ];
 
-    # The startup configuration
+    # Read once at startup, so a change here restarts Traefik.
     staticConfigOptions = {
       api = {
-        # Enable the API in secure mode
+        # Serve the dashboard through our own router in sites.nix, not on an open port.
         insecure = false;
-        # Enable the dashboard
         dashboard = true;
       };
 
-      # Everything that happens to Traefik itself
+      # Traefik's own messages, not the requests.
       log = {
         filePath = "/var/log/traefik/traefik.log";
         level = "ERROR";
       };
 
-      # Who Calls Whom?
+      # Every request, read by CrowdSec to spot attacks.
       accessLog = {
         filePath = "/var/log/traefik/access.log";
         format = "json";
         filters.statusCodes = [
-          "200-299" # log successful http requests
-          "400-599" # log failed http requests
+          "200-299" # Successful requests
+          "400-599" # Failed requests
         ];
-        # collect logs in-memory buffer before writing into log file
+        # Write every line right away, so CrowdSec sees it in time.
         bufferingSize = "0";
         fields.headers = {
-          defaultMode = "drop";      # drop all headers per default
-          names.User-Agent = "keep"; # log user agent strings
+          defaultMode = "drop"; # May hold secrets, like cookies
+          names.User-Agent = "keep"; # Gives away many bots
         };
       };
 
-      # Install plugins
       experimental.plugins = {
-        # Authorize or block requests from IPs based on there reputation and behaviour.
+        # Blocks requests from IPs that CrowdSec has flagged.
         crowdsec-bouncer = {
           moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
           version = "v1.8.2";
         };
       };
 
-      # Network entry points into Traefik
       entryPoints = {
-        # Hypertext Transfer Protocol
         web = {
           address = ":80";
-          # Redirect all incoming HTTP requests to HTTPS
+          # HTTP only exists to send everyone to HTTPS.
           http.redirections.entryPoint = {
             to = "websecure";
             scheme = "https";
           };
         };
 
-        # Hypertext Transfer Protocol Secure
         websecure = {
           address = ":443";
 
-          # Requests wildcard SSL certs for our services
+          # Wildcard certificates, so new services need no certificate of their own.
           http.tls = {
             certResolver = "lets-encrypt";
-            # List of domains in our network
             domains = [
               {
                 main = "althyria.dev";
@@ -89,17 +83,12 @@
         };
       };
 
-      # Retrieve certificates from an ACME server
       certificatesResolvers = {
-        # Setup a lets-encrypt environment
         lets-encrypt.acme = {
-          # Email address used for registration
           email = "ff@0x3b.sh";
-          # File or key used for certificate storage
           storage = "/var/lib/traefik/acme.json";
-          # Certificate authority server to use
           caServer = "https://acme-v02.api.letsencrypt.org/directory";
-          # Use a DNS-01 ACME challenge
+          # Wildcard certificates only work with a DNS challenge.
           dnsChallenge = {
             provider = "porkbun";
             resolvers = [
@@ -110,7 +99,7 @@
         };
       };
 
-      # Disables SSL certificate verification between our traefik instance and our backend
+      # Only matters for HTTPS backends, whose certificates wouldn't be trusted.
       serversTransport = {
         insecureSkipVerify = true;
       };
@@ -119,7 +108,7 @@
 
   networking.firewall.allowedTCPPorts = [80 443];
 
-  # Ensure our log directory has correct permission to be accesible by crowdsec
+  # CrowdSec reads the access log, so it must be able to enter the folder.
   systemd.services.traefik.serviceConfig = {
     User = "traefik";
     Group = "traefik";

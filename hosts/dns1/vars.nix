@@ -3,7 +3,7 @@ rec {
   # dns1 on the house LAN, over WiFi with a static address.
   house = {
     address = "192.168.50.2";
-    gateway = "192.168.50.1"; # the Asus
+    gateway = "192.168.50.1"; # The Asus
   };
 
   wifiSsid = "ASUS_78"; # iwd names the credential file after the SSID

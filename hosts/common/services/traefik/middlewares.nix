@@ -11,13 +11,13 @@
   ];
 in {
   services.traefik.dynamicConfigOptions.http.middlewares = {
-    # LAN only whitelist for internal services
+    # Hides internal services from the internet, a 404 gives nothing away.
     lan-only.ipAllowList = {
       sourceRange = trustedIPs;
       rejectStatusCode = 404;
     };
 
-    # Authentication
+    # Asks Authelia whether someone is logged in.
     authelia.forwardAuth = {
       address = "http://127.0.0.1:9091/api/authz/forward-auth";
       trustForwardHeader = true;
@@ -29,7 +29,7 @@ in {
       ];
     };
 
-    # Intrusion Prevention System
+    # Blocks what CrowdSec flags, and everything if CrowdSec is down.
     crowdsec.plugin.crowdsec-bouncer = {
       enabled = true;
       crowdsecMode = "live";

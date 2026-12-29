@@ -4,14 +4,11 @@
   lab,
   ...
 }: {
-  # Configuration for Nix.
   nix.settings = {
     trusted-users = ["serenity"];
-    # Enable Nix Flakes
     experimental-features = ["nix-command" "flakes"];
   };
 
-  # Define a user account.
   users.users.serenity = {
     isNormalUser = true;
     extraGroups = ["wheel"];
@@ -21,7 +18,7 @@
     hashedPassword = "$6$c.ELrHn/TDpLtPGn$ULKyQ/pl6Ec4aQd83AFgi2ZPRUVx.b6RunW8ifl7MPX.J1Nernc4aL4VX5HMCt/qwsG5rl1oiUh34wxb5P2pp.";
   };
 
-  # List packages installed in system profile.
+  # Tools we want on every host.
   environment.systemPackages = with pkgs; [
     vim
     wget
@@ -38,7 +35,7 @@
     lynx
   ];
 
-  # Enable the OpenSSH daemon.
+  # Only allow logins with a key, and never as root.
   services.openssh = {
     enable = true;
     settings = {
@@ -58,10 +55,9 @@
     services.sudo.rssh = true;
   };
 
-  # Set pi-hole as DNS server.
+  # Pi-hole on dns1 knows our hosts by name.
   networking.search = [ "home.arpa" ];
   networking.nameservers = [lab.gateway];
 
-  # Set our time zone.
   time.timeZone = "Australia/Perth";
 }

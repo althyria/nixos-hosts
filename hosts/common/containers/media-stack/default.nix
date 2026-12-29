@@ -6,7 +6,7 @@
     ./servarr.nix
   ];
 
-  # Create network for our media-stack.
+  # Containers on their own network can find each other by name.
   systemd.services.init-media-stack-network = {
     description = "Create media-stack docker network";
     after = ["network.target"];

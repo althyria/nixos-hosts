@@ -8,13 +8,13 @@
   inherit (import ./vars.nix) house wifiSsid;
 in {
   imports = [
-    # Include services for this host.
+    # Services
     ./services/wireguard.nix
     ./services/firewall.nix
     ./services/nftables.nix
     ./services/unbound.nix
     ./services/sinkhole.nix
-    # Include our secrets for this host.
+    # Secrets
     ./secrets
     # Generic aarch64 image, boots the Pi 4 through U-Boot.
     # Built natively under qemu-user so we hit the binary cache.
@@ -22,14 +22,14 @@ in {
     # No hardware scan, the image mounts by label.
   ];
 
-  # Boot with extlinux and route between the lab, house and VPN.
+  # Boot with extlinux, and route between the lab, house and VPN.
   boot = {
     loader = {
       grub.enable = false;
       generic-extlinux-compatible.enable = true;
     };
     kernel.sysctl."net.ipv4.ip_forward" = 1;
-    # The sd-image base profile enables ZFS, we only boot off ext4.
+    # The image enables ZFS, but we only boot off ext4.
     supportedFilesystems.zfs = lib.mkForce false;
   };
 
@@ -88,6 +88,6 @@ in {
     };
   };
 
-  # Don't change this ...
+  # The release this host was installed with, don't change it.
   system.stateVersion = "26.05";
 }

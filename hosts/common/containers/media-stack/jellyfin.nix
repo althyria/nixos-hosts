@@ -3,7 +3,7 @@
 
   patched = pkgs.callPackage ../../../../pkgs/jellyfin {};
 
-  # Only the libraries touched by the patch, the rest comes from the official image.
+  # Only the libraries our patches touch, the rest comes from the official image.
   patchedLibraries = [
     "Jellyfin.Api.dll"
     "Jellyfin.MediaEncoding.Hls.dll"
@@ -30,8 +30,8 @@ in {
       image = "jellyfin/jellyfin:${version}";
       user = "1000:100";
       ports = [
-        "8096:8096/tcp" # HTTP traffic
-        "8920:8920/tcp" # HTTPS traffic
+        "8096:8096/tcp" # HTTP
+        "8920:8920/tcp" # HTTPS
         "7359:7359/udp" # Client auto-discovery
       ];
       volumes = [

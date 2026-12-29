@@ -129,7 +129,7 @@
             redirect_uris = [
               "https://img.0x3b.sh/auth/login"
               "https://img.0x3b.sh/user-settings"
-              "app.immich:///oauth-callback" # mobile app
+              "app.immich:///oauth-callback" # Mobile app
             ];
             scopes = ["openid" "profile" "email"];
             response_types = ["code"];
@@ -159,9 +159,9 @@
         enable_passkey_login = true;
         display_name = "0x3b";
         selection_criteria = {
-          attachment = "cross-platform"; # physical keys like a YubiKey
-          discoverability = "required"; # makes a real passkey
-          user_verification = "required"; # key must ask for its PIN
+          attachment = "cross-platform"; # Physical keys, like a YubiKey
+          discoverability = "required"; # Makes a real passkey
+          user_verification = "required"; # The key must ask for its PIN
         };
         experimental_enable_passkey_uv_two_factors = true;
       };

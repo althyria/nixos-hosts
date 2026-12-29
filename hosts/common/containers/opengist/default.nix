@@ -1,8 +1,7 @@
 {config, ...}: {
-  # Podman would create this as root, and OpenGist couldn't write to it.
+  # Podman would create this as root, and Opengist couldn't write to it.
   systemd.tmpfiles.rules = ["d /var/lib/opengist 0755 1000 100 -"];
 
-  # OpenGist service configuration
   virtualisation.oci-containers.containers = {
     opengist = {
       image = "ghcr.io/thomiceli/opengist:1.16.0";
@@ -15,13 +14,12 @@
         # Custom logo and favicon
         "${./assets}:/opengist/custom:ro"
       ];
-      # Environment variables for OpenGist
       environment = {
-        # Custom OpenGist configuration
+        # Branding
         OG_CUSTOM_LOGO = "pikachu.png";
         OG_CUSTOM_FAVICON = "pokeball.png";
         OG_CUSTOM_NAME = "PokeGist";
-        # Disable SSH Git support
+        # Git over HTTPS only
         OG_SSH_GIT_ENABLED = "false";
 
         # Authelia
