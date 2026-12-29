@@ -2,6 +2,7 @@
   config,
   lib,
   hostDir,
+  pkgs,
   ...
 }: let
   inherit (lib) mkOption types;
@@ -17,9 +18,10 @@ in {
   # Nightly backups to route4 and BorgBase. Each host says what to back up in its backups.nix.
   options.backups = {
     repository = mkOption {
-      type = types.str;
+      type = types.nullOr types.str;
+      default = null;
       example = "gwqqfm0h";
-      description = "ID of this host's BorgBase repository.";
+      description = "ID of this host's BorgBase repository, null to only back up onsite.";
     };
 
     directories = mkOption {
@@ -67,10 +69,25 @@ in {
               label = "onsite";
             }
           ]
-          ++ lib.optional offsite {
+          ++ lib.optional (offsite && cfg.repository != null) {
             path = "ssh://${cfg.repository}@${cfg.repository}.repo.borgbase.com/./repo";
             label = "borgbase";
           };
+
+        # When a server doesn't answer, the database dumps wait forever for borg to read them.
+        # So ask it first, then only that server fails and the next one still gets its backup.
+        commands = [
+          {
+            before = "repository";
+            when = ["create"];
+            run = [
+              (lib.concatStringsSep " " [
+                "${pkgs.coreutils}/bin/timeout 2m"
+                "${lib.getExe pkgs.borgmatic} repo-info --repository {repository_label}"
+              ])
+            ];
+          }
+        ];
 
         compression = "auto,zstd";
         encryption_passphrase = "{credential file /etc/borgmatic/passphrase.txt}";
@@ -90,8 +107,7 @@ in {
     # The passphrase comes from agenix, so drop the encrypted credential the unit expects.
     systemd.services.borgmatic.serviceConfig = {
       LoadCredentialEncrypted = lib.mkForce "";
-      # When a server refuses us, the database dumps wait forever for borg to read them.
-      # Without a limit, that run would block every night after it.
+      # A run that hangs anyway would block every night after it.
       TimeoutStartSec = "20h";
     };
 

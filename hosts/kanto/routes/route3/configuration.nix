@@ -6,6 +6,8 @@
     ../../../common/optional/pull-deploy.nix
     # Services
     ../../../common/services/vaultwarden.nix
+    # Backups
+    ./backups.nix
     # Secrets
     ./secrets
   ];
