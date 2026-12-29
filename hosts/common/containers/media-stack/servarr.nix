@@ -1,5 +1,5 @@
 {lib, ...}: let
-  # The *arrs share an image and settings, and only differ in these.
+  # The *arrs and Seerr share an image and settings, and only differ in these.
   apps = {
     lidarr = {
       version = "3.1.6.5079";
@@ -15,6 +15,11 @@
       version = "7.1.2.11103";
       port = 7878;
       library = true;
+    };
+    seerr = {
+      version = "3.5.2";
+      port = 5055;
+      library = false; # Only passes requests on to Radarr and Sonarr
     };
     sonarr = {
       version = "4.0.20.3014";

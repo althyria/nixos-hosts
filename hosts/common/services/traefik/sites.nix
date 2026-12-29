@@ -45,6 +45,11 @@
       url = "http://celadon.home.arpa:8686";
       middleware = "lan-only";
     };
+    seerr = {
+      domain = "seerr.althyria.dev";
+      url = "http://celadon.home.arpa:5055";
+      middleware = "lan-only";
+    };
     qbittorrent = {
       domain = "qbittorrent.althyria.dev";
       url = "http://celadon.home.arpa:8487";

@@ -14,6 +14,8 @@
       "/srv/containers/sonarr"
       # Torrents
       "/srv/containers/qbittorrent"
+      # Requests
+      "/srv/containers/seerr"
     ];
     exclude = ["/srv/containers/navidrome/cache"];
     sqliteDatabases = {
@@ -23,6 +25,7 @@
       lidarr = "/srv/containers/lidarr/lidarr.db";
       radarr = "/srv/containers/radarr/radarr.db";
       sonarr = "/srv/containers/sonarr/sonarr.db";
+      seerr = "/srv/containers/seerr/db/db.sqlite3";
     };
   };
 }

@@ -19,7 +19,7 @@ lab LAN, 10.42.0.0/24
    |
 kanto, Proxmox
    |-- vermilion  town, LXC   Traefik, Authelia, CrowdSec
-   |-- celadon    town, VM    Jellyfin, Navidrome, the *arrs, qBittorrent, MPD
+   |-- celadon    town, VM    Jellyfin, Navidrome, the *arrs, Seerr, qBittorrent, MPD
    |-- saffron    town, LXC   Forgejo, Opengist
    |-- route1     route, LXC  OpenCloud
    |-- route2     route, LXC  Immich
