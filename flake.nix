@@ -76,6 +76,12 @@
       # Our own packages, and the overlays that give them to our hosts.
       packages.x86_64-linux = import ./pkgs nixpkgs.legacyPackages.x86_64-linux;
       overlays = import ./overlays;
+
+      # Tests in a VM, run with `nix build .#checks.x86_64-linux.pull-deploy`.
+      checks.x86_64-linux.pull-deploy = import ./tests/pull-deploy.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        module = self.nixosModules.pull-deploy;
+      };
     }
     // flake-utils.lib.eachDefaultSystem (system: let
       pkgs = import nixpkgs {
