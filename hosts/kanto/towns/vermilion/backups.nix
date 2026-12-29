@@ -8,6 +8,9 @@
       "/var/lib/crowdsec"
       "/var/lib/authelia-main"
     ];
-    sqliteDatabases.authelia = "/var/lib/authelia-main/db.sqlite3";
+    sqliteDatabases = {
+      authelia = "/var/lib/authelia-main/db.sqlite3";
+      crowdsec = "/var/lib/crowdsec/data/crowdsec.db";
+    };
   };
 }

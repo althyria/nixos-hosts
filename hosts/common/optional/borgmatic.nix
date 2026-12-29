@@ -2,7 +2,6 @@
   config,
   lib,
   hostDir,
-  hostname,
   ...
 }: let
   inherit (lib) mkOption types;
@@ -11,8 +10,11 @@
   databases = lib.mapAttrsToList (name: path: {inherit name path;}) cfg.sqliteDatabases;
   # A raw copy of a live database can be corrupt, so we only keep the dump.
   exclude = map (database: "${database.path}*") databases ++ cfg.exclude;
+
+  # BorgBase refuses us until its invoice is paid, which makes runs hang.
+  offsite = false;
 in {
-  # Nightly backups to BorgBase. Each host says what to back up in its backups.nix.
+  # Nightly backups to route4 and BorgBase. Each host says what to back up in its backups.nix.
   options.backups = {
     repository = mkOption {
       type = types.str;
@@ -57,12 +59,18 @@ in {
         sqlite_databases = lib.mkIf (databases != []) databases;
         exclude_patterns = lib.mkIf (exclude != []) exclude;
 
-        repositories = [
-          {
+        # Onsite goes first, as a hanging connection to BorgBase holds up everything after it.
+        repositories =
+          [
+            {
+              path = "ssh://borg@route4.home.arpa/./.";
+              label = "onsite";
+            }
+          ]
+          ++ lib.optional offsite {
             path = "ssh://${cfg.repository}@${cfg.repository}.repo.borgbase.com/./repo";
-            label = "${hostname} on BorgBase";
-          }
-        ];
+            label = "borgbase";
+          };
 
         compression = "auto,zstd";
         encryption_passphrase = "{credential file /etc/borgmatic/passphrase.txt}";
@@ -80,16 +88,19 @@ in {
     };
 
     # The passphrase comes from agenix, so drop the encrypted credential the unit expects.
-    systemd.services.borgmatic.serviceConfig.LoadCredentialEncrypted = lib.mkForce "";
-
-    # Off until we have onsite backups. BorgBase refuses us for now, which makes runs hang.
-    systemd.services.borgmatic.enable = false;
-    systemd.timers.borgmatic.enable = false;
+    systemd.services.borgmatic.serviceConfig = {
+      LoadCredentialEncrypted = lib.mkForce "";
+      # When a server refuses us, the database dumps wait forever for borg to read them.
+      # Without a limit, that run would block every night after it.
+      TimeoutStartSec = "20h";
+    };
 
     # Never deploy in the middle of a backup.
     services.pull-deploy.waitFor = ["borgmatic.service"];
 
-    # Trust BorgBase up front, so the first backup of a fresh host isn't refused.
+    # Trust both servers up front, so the first backup of a fresh host isn't refused.
+    programs.ssh.knownHosts."route4.home.arpa".publicKeyFile =
+      ../../kanto/routes/route4/ssh_host_ed25519_key.pub;
     programs.ssh.knownHosts."*.repo.borgbase.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMS3185JdDy7ffnr0nLWqVy8FaAQeVh1QYUSiNpW5ESq";
   };
 }

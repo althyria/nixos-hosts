@@ -23,7 +23,8 @@ kanto, Proxmox
    |-- saffron    town, LXC   Forgejo, Opengist
    |-- route1     route, LXC  OpenCloud
    |-- route2     route, LXC  Immich
-   `-- route3     route, LXC  Vaultwarden
+   |-- route3     route, LXC  Vaultwarden
+   `-- route4     route, LXC  Borg, our onsite backups
 ```
 
 - **dns1** is the lab's gateway, DNS (Pi-hole, then Unbound) and DHCP. Its WiFi is the lab's
@@ -31,6 +32,7 @@ kanto, Proxmox
 - **Web traffic** goes to Traefik on vermilion, which passes it on to `<host>.home.arpa`.
 - **Peer traffic** for qBittorrent, port 32372, goes from dns1 straight to celadon.
 - **MPD** and its music share are open to the house LAN only, without Traefik.
+- **Backups** go to route4 first, then to BorgBase.
 - **DNS** from the lab is forced through Pi-hole, except for Traefik's certificate checks.
 
 Addresses live in `lab.nix`, and those on the house side in `hosts/dns1/vars.nix`. Use them from
@@ -95,7 +97,7 @@ works, and lasts until the next push that changes the host.
 - **A service:** its file in `hosts/common/services`, an import on the host, a site in
   `sites.nix`, and its data in the host's `backups.nix`.
 - **A host:** its address in `lab.nix`, its folder in `flake.nix`, its SSH host key next to its
-  configuration, then rekey.
+  configuration, then rekey. To back it up, add its Borg key in `keys/borg` too.
 
 ## Careful
 
