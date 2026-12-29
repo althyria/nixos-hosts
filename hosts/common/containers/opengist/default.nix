@@ -1,4 +1,4 @@
-{config, hostDir, ...}: {
+{config, ...}: {
   # Podman would create this as root, and OpenGist couldn't write to it.
   systemd.tmpfiles.rules = ["d /var/lib/opengist 0755 1000 100 -"];
 

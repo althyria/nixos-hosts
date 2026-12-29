@@ -1,12 +1,9 @@
 {pkgs, ...}: {
   imports = [
     ./jellyfin.nix
-    ./lidarr.nix
     ./navidrome.nix
-    ./prowlarr.nix
     ./qbittorrent.nix
-    ./radarr.nix
-    ./sonarr.nix
+    ./servarr.nix
   ];
 
   # Create network for our media-stack.
