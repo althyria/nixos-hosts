@@ -1,6 +1,6 @@
-{...}: let
+{lab, ...}: let
   music = "/srv/multimedia/library/music";
-  house = "192.168.50.0/24";
+  inherit (lab.subnets) house;
 in {
   # Scans the library and shares its database with satellites, which play the files themselves.
   services.mpd = {

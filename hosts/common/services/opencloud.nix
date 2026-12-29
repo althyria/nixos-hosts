@@ -1,9 +1,14 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  lab,
+  hostname,
+  ...
+}: {
   services.opencloud = {
     enable = true;
     package = pkgs.opencloud;
     url = "https://bin.0x3b.sh";
-    address = "10.42.0.40";
+    address = lab.hosts.${hostname};
     port = 9200;
     stateDir = "/var/lib/opencloud";
 
@@ -60,4 +65,7 @@
       };
     };
   };
+
+  # Traefik reaches us over the LAN.
+  networking.firewall.allowedTCPPorts = [9200];
 }

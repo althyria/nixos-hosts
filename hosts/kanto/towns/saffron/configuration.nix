@@ -12,9 +12,6 @@
     ./secrets
   ];
 
-  # Open ports for our services.
-  networking.firewall.allowedTCPPorts = [3000];
-
   # Don't change this ...
   system.stateVersion = "26.05";
 }

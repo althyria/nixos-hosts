@@ -1,13 +1,19 @@
-{config, ...}: {
+{
+  config,
+  lab,
+  ...
+}: let
+  trustedIPs = [
+    "127.0.0.1/32"
+    lab.subnets.lab
+    lab.subnets.wireguard
+    lab.subnets.house
+  ];
+in {
   services.traefik.dynamicConfigOptions.http.middlewares = {
     # LAN only whitelist for internal services
     lan-only.ipAllowList = {
-      sourceRange = [
-        "127.0.0.1/32"
-        "10.42.0.0/24" # lab
-        "10.161.158.0/24" # WireGuard
-        "192.168.50.0/24" # house
-      ];
+      sourceRange = trustedIPs;
       rejectStatusCode = 404;
     };
 
@@ -38,12 +44,7 @@
       crowdsecAppsecFailureBlock = true;
       crowdsecAppsecUnreachableBlock = true;
 
-      clientTrustedIPs = [
-        "127.0.0.1/32"
-        "10.42.0.0/24" # lab
-        "10.161.158.0/24" # WireGuard
-        "192.168.50.0/24" # house
-      ];
+      clientTrustedIPs = trustedIPs;
     };
   };
 }

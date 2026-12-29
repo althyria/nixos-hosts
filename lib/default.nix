@@ -1,5 +1,8 @@
 # Our own functions, imported by flake.nix.
-{inputs}: {
+{
+  inputs,
+  lab,
+}: {
   # Builds a host from its directory, adding what every host needs.
   mkHost = hostname: {
     hostDir,
@@ -12,6 +15,6 @@
         ../hosts/common/global/age.nix
         ../hosts/common/global/common.nix
       ];
-      specialArgs = {inherit inputs hostDir hostname;};
+      specialArgs = {inherit inputs lab hostDir hostname;};
     };
 }

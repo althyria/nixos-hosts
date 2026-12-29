@@ -28,4 +28,7 @@
       log.LEVEL = "Info";
     };
   };
+
+  # Traefik reaches us over the LAN.
+  networking.firewall.allowedTCPPorts = [3000];
 }

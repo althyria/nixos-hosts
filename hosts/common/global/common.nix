@@ -1,6 +1,7 @@
 {
   pkgs,
   inputs,
+  lab,
   ...
 }: {
   # Configuration for Nix.
@@ -59,7 +60,7 @@
 
   # Set pi-hole as DNS server.
   networking.search = [ "home.arpa" ];
-  networking.nameservers = ["10.42.0.1"];
+  networking.nameservers = [lab.gateway];
 
   # Set our time zone.
   time.timeZone = "Australia/Perth";

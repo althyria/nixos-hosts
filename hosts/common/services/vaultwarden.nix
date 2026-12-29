@@ -18,4 +18,7 @@
       SSO_CLIENT_ID = "vaultwarden";
     };
   };
+
+  # Traefik reaches us over the LAN.
+  networking.firewall.allowedTCPPorts = [8222];
 }

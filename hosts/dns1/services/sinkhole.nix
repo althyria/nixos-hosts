@@ -1,6 +1,8 @@
-{lib, ...}: let
-  inherit (import ../vars.nix) lab;
-in {
+{
+  lib,
+  lab,
+  ...
+}: {
   # Pi-hole: ad blocking DNS and DHCP for the lab.
   services.pihole-ftl = {
     enable = true;
@@ -53,7 +55,7 @@ in {
         interface = "eth0"; # DHCP runs here
         listeningMode = "ALL"; # also answers on wlan0, wg0, loopback
 
-        # Local records for every host in vars.nix, expanded to <name>.home.arpa.
+        # Local records for every host in lab.nix, expanded to <name>.home.arpa.
         hosts = lib.mapAttrsToList (name: ip: "${ip} ${name}") lab.hosts;
         domain = {
           name = "home.arpa";

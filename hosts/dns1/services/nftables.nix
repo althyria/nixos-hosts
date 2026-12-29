@@ -1,5 +1,5 @@
-{...}: let
-  inherit (import ../vars.nix) lab;
+{lab, ...}: let
+  inherit (import ../vars.nix) house;
 in {
   # NAT and forwarding between the house LAN, the lab and the VPN.
   networking.nftables = {
@@ -13,15 +13,15 @@ in {
             type nat hook prerouting priority dstnat; policy accept;
 
             # Upstream forwards WAN 80/443 to the Pi's house address; hand them to Traefik
-            iifname "wlan0" ip daddr ${lab.house} tcp dport { 80, 443 } dnat to ${lab.traefik}
+            iifname "wlan0" ip daddr ${house.address} tcp dport { 80, 443 } dnat to ${lab.hosts.vermilion}
 
             # Same for qBittorrent's peer port, which lives on celadon
-            iifname "wlan0" ip daddr ${lab.house} meta l4proto { tcp, udp } \
+            iifname "wlan0" ip daddr ${house.address} meta l4proto { tcp, udp } \
               th dport 32372 dnat to ${lab.hosts.celadon}
 
             # Force lab DNS through Pi-hole. Traefik is exempt so its DNS-01
             # checks can reach the public resolvers it is configured with.
-            iifname "eth0" ip saddr != ${lab.traefik} ip daddr != ${lab.gateway} \
+            iifname "eth0" ip saddr != ${lab.hosts.vermilion} ip daddr != ${lab.gateway} \
               meta l4proto { tcp, udp } th dport 53 dnat to ${lab.gateway}
           }
 

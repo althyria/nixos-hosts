@@ -1,7 +1,12 @@
-{config, ...}: {
+{
+  config,
+  lab,
+  hostname,
+  ...
+}: {
   services.immich = {
     enable = true;
-    host = "10.42.0.41";
+    host = lab.hosts.${hostname};
     port = 2283;
     openFirewall = true;
     mediaLocation = "/var/lib/immich";

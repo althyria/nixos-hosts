@@ -1,10 +1,11 @@
 {
   lib,
   config,
+  lab,
   modulesPath,
   ...
 }: let
-  inherit (import ./vars.nix) lab wifiSsid;
+  inherit (import ./vars.nix) house wifiSsid;
 in {
   imports = [
     # Include services for this host.
@@ -72,8 +73,8 @@ in {
       # Uplink to the house LAN, the only route out.
       "10-wlan0" = {
         matchConfig.Name = "wlan0";
-        address = ["${lab.house}/24"];
-        gateway = [lab.houseGateway];
+        address = ["${house.address}/24"];
+        gateway = [house.gateway];
         linkConfig.RequiredForOnline = "routable";
       };
 

@@ -3,9 +3,8 @@
   ...
 }: {
   imports = [
-    ./routers.nix
-    ./services.nix
     ./middlewares.nix
+    ./sites.nix
   ];
 
   # Reverse proxy and load balancer for HTTP and TCP-based applications
@@ -117,6 +116,8 @@
       };
     };
   };
+
+  networking.firewall.allowedTCPPorts = [80 443];
 
   # Ensure our log directory has correct permission to be accesible by crowdsec
   systemd.services.traefik.serviceConfig = {

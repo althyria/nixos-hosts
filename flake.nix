@@ -23,7 +23,8 @@
   };
 
   outputs = { self, nixpkgs, agenix-rekey, flake-utils, ... } @ inputs: let
-    inherit (import ./lib {inherit inputs;}) mkHost;
+    lab = import ./lab.nix;
+    inherit (import ./lib {inherit inputs lab;}) mkHost;
   in {
     # Expose the necessary information in our flake so agenix-rekey
     # knows where it has too look for secrets and paths.
@@ -54,7 +55,7 @@
         dns1-bootstrap = nixpkgs.lib.nixosSystem {
           system = "aarch64-linux";
           modules = [./hosts/dns1/bootstrap.nix];
-          specialArgs = {inherit inputs;};
+          specialArgs = {inherit inputs lab;};
         };
       };
 
