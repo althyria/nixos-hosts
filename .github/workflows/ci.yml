@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# Nothing here needs to write to the repository, or to reach the lab.
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      hosts: ${{ steps.evaluate.outputs.hosts }}
+    steps:
+      # Actions are pinned to a commit, because a tag can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The secret scan reads the whole history.
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Check the formatting
+        run: nix fmt -- --check .
+
+      - name: Scan the history for secrets
+        run: nix run --inputs-from . nixpkgs#gitleaks -- git --redact --no-banner .
+
+      # Lists every host with the runner it needs, so a new host is built without changes here.
+      - name: Evaluate every host
+        id: evaluate
+        run: |
+          hosts=$(nix eval --json .#nixosConfigurations --apply '
+            hosts: builtins.attrValues (builtins.mapAttrs (name: host: {
+              inherit name;
+              runner =
+                if host.pkgs.stdenv.hostPlatform.isAarch64
+                then "ubuntu-24.04-arm"
+                else "ubuntu-24.04";
+              system = host.config.system.build.toplevel.drvPath;
+            }) hosts)')
+          jq . <<< "$hosts"
+          echo "hosts=$(jq -c 'map({name, runner})' <<< "$hosts")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    name: build ${{ matrix.host.name }}
+    runs-on: ${{ matrix.host.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false # One broken host shouldn't hide another.
+      matrix:
+        host: ${{ fromJSON(needs.check.outputs.hosts) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Build
+        env:
+          HOST: ${{ matrix.host.name }}
+        run: |
+          nix build --no-link --print-build-logs \
+            ".#nixosConfigurations.$HOST.config.system.build.toplevel"
