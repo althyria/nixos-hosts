@@ -19,6 +19,9 @@
     };
   };
 
+  # A deploy that breaks the vault is rolled back.
+  services.pull-deploy.healthUrls = ["http://127.0.0.1:8222/alive"];
+
   # Traefik reaches us over the LAN.
   networking.firewall.allowedTCPPorts = [8222];
 }

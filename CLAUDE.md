@@ -47,6 +47,7 @@ there instead of repeating them. Statics are below `10.42.0.100`, DHCP hands out
 | `hosts/common/optional` | what a host can import: `lxc`, `borgmatic` |
 | `hosts/common/services`, `containers` | our own setup of a service, on once imported |
 | `modules/nixos` | reusable modules with options, off until enabled, nothing of ours in them |
+| `tests` | VM tests of our modules, run with `nix build .#checks.x86_64-linux.<name>` |
 | `pkgs`, `overlays` | our own packages, and changes to those in nixpkgs |
 | `lib` | `mkHost`, which builds a host from its folder |
 
@@ -81,6 +82,13 @@ Flakes only see files git knows about, so `git add` new ones before building.
 
 A refactor shouldn't change what we run. Compare every host before and after:
 `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath`
+
+## Deploying by itself
+
+Hosts that import `hosts/common/optional/pull-deploy.nix`, for now only route3, deploy `master`
+from GitHub within about 5 minutes, once the newest commit is signed and passed CI. They roll back
+if they aren't healthy afterwards. **So pushing to `master` deploys to them.** `just deploy` still
+works, and lasts until the next push that changes the host.
 
 ## Adding things
 
