@@ -15,6 +15,7 @@
           (hostDir + "/configuration.nix")
           ../hosts/common/global/age.nix
           ../hosts/common/global/common.nix
+          ../hosts/common/global/metrics.nix
           ../hosts/common/global/observer.nix
         ]
         ++ builtins.attrValues inputs.self.nixosModules;
