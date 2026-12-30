@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="none">
+  <!-- Our own drawing of kanto, behind the hosts that map.nix places on it. -->
+  <g fill="#32302f" stroke="#32302f" stroke-width="24" stroke-linejoin="round">
+    <path d="M84 36H1104V348H1032V480H792V504H588V408H324V504H84z"/>
+    <path d="M372 444H492V564H372z"/>
+  </g>
+  <g fill="none" stroke="#5a524c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M192 420V120H456V84H672V408M480 276H912V408H672"/>
+    <path stroke-width="4" stroke-dasharray="1 14" d="M192 420V492H432M672 408V492H432"/>
+  </g>
+</svg>

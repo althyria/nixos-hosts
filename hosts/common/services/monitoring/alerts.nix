@@ -16,6 +16,11 @@
     (alert "Site is down" "5m" "{{ $labels.instance }} doesn't answer" ''
       probe_success{job="sites"} == 0
     '')
+    # It looks back, so we hear about an outage once we're online again.
+    (alert "Connection is bad" "0m"
+      "{{ $labels.instance }} answered {{ $value | humanizePercentage }} of our pings" ''
+        avg_over_time(probe_success{job="internet"}[15m]) < 0.9
+      '')
     (alert "Certificate runs out" "1h"
       "{{ $labels.instance }} has {{ $value | humanizeDuration }} left" ''
         probe_ssl_earliest_cert_expiry{job="sites"} - time() < 14 * 86400

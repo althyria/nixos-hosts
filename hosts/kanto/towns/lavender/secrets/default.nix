@@ -5,6 +5,9 @@
     security-webhook.rekeyFile = ./security-webhook.age;
     tarpit-webhook.rekeyFile = ./tarpit-webhook.age;
 
+    # Counts who's watching. It's written as Token="<key>", the way Jellyfin wants to get it.
+    jellyfin-api-key.rekeyFile = ./jellyfin-api-key.age;
+
     # Authelia has its hash, so change both together.
     grafana-oauth-secret = {
       rekeyFile = ./grafana-oauth-secret.age;

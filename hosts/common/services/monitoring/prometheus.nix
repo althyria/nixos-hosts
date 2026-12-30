@@ -76,6 +76,11 @@ in {
             fail_if_not_ssl = true;
           };
         };
+        modules.ping = {
+          prober = "icmp";
+          timeout = "5s";
+          icmp.preferred_ip_protocol = "ip4";
+        };
       });
     };
   };

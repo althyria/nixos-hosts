@@ -9,6 +9,14 @@
   dashboards = pkgs.writeTextDir "lab.json" (
     builtins.toJSON (import ./dashboard.nix {inherit lib;})
   );
+
+  # Grafana's own files, and our map next to them.
+  staticFiles = pkgs.runCommand "grafana-public" {} ''
+    mkdir -p $out/lab
+    ln -s ${config.services.grafana.package}/share/grafana/public/* $out
+    cp ${./map.svg} $out/lab/map.svg
+    ln -s ${import ./sprites.nix {inherit lib pkgs;}}/* $out/lab
+  '';
   secretFile = name: "$__file{${config.age.secrets.${name}.path}}";
 in {
   services.grafana = {
@@ -22,6 +30,7 @@ in {
         http_port = port;
         domain = "grafana.althyria.dev";
         root_url = "https://grafana.althyria.dev";
+        static_root_path = "${staticFiles}";
       };
 
       security = {
@@ -52,6 +61,9 @@ in {
         role_attribute_path = "contains(groups[*], 'grafana-admins') && 'Admin'";
         role_attribute_strict = true; # Without a role, refuse instead of making them a viewer
       };
+
+      # Our map is a canvas panel, which would otherwise be a plugin that nixpkgs doesn't have.
+      "plugin.canvas".as_external = false;
 
       dashboards.default_home_dashboard_path = "${dashboards}/lab.json";
 
@@ -88,6 +100,16 @@ in {
       ];
     };
   };
+
+  # The closest to Gruvbox that Grafana has. The NixOS option only knows dark and light.
+  systemd.services.grafana.environment.GF_USERS_DEFAULT_THEME = "gildedgrove";
+
+  assertions = [
+    {
+      assertion = lib.versionOlder config.services.grafana.package.version "14";
+      message = "Grafana 14 has no canvas panel of its own, so our map needs it as a plugin.";
+    }
+  ];
 
   # Traefik reaches us over the LAN.
   networking.firewall.allowedTCPPorts = [port];
