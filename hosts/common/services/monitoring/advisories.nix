@@ -13,7 +13,7 @@ in {
     wants = ["network-online.target"];
     after = ["network-online.target" "prometheus.service"];
 
-    # A failed check keeps yesterday's results, and our monitoring tells us that it failed.
+    # A failed check keeps the last results, and our monitoring tells us that it failed.
     script = ''
       ${lib.getExe pkgs.python3} ${./advisories.py} \
         http://127.0.0.1:${toString prometheus.port} > ${directory}/new
@@ -34,7 +34,9 @@ in {
   systemd.timers.advisories = {
     wantedBy = ["timers.target"];
     timerConfig = {
-      OnCalendar = "08:00"; # In time for our morning coffee
+      # GitHub answers 60 questions an hour for our whole network. This needs one for each project,
+      # and the hosts that deploy themselves need the rest.
+      OnCalendar = "hourly";
       Persistent = true;
     };
   };
