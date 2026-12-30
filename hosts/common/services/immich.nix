@@ -2,8 +2,12 @@
   config,
   lab,
   hostname,
+  pkgs,
   ...
 }: {
+  # A new major version starts with an empty database, so move the data over before changing this.
+  services.postgresql.package = pkgs.postgresql_18;
+
   services.immich = {
     enable = true;
     host = lab.hosts.${hostname};
