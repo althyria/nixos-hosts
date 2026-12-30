@@ -64,6 +64,9 @@
       mode = "0440";
     };
 
+    crowdsec-route5-password.rekeyFile =
+      ../../../routes/route5/secrets/crowdsec-route5-password.age;
+
     crowdsec-enroll-key = {
       rekeyFile = ./crowdsec-enroll-key.age;
       owner = "crowdsec";

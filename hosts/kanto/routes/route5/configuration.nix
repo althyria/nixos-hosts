@@ -4,6 +4,8 @@
     ../../../common/optional/lxc.nix
     # Services
     ../../../common/services/endlessh.nix
+    # Secrets
+    ./secrets
   ];
 
   # The release this host was installed with, don't change it.
