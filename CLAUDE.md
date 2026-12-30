@@ -37,7 +37,8 @@ kanto, Proxmox
 - **CrowdSec** on vermilion keeps every ban. A host whose own logs show attackers, for now route5,
   runs one too and reports to it, see `endlessh.nix`. Both use our fork, `nix-flake-crowdsec`.
 - **MPD** and its music share are open to the house LAN only, without Traefik.
-- **Backups** go to route4 first, then to BorgBase.
+- **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
+  restore its newest one from route4.
 - **DNS** from the lab is forced through Pi-hole, except for Traefik's certificate checks.
 
 Addresses live in `lab.nix`, and those on the house side in `hosts/dns1/vars.nix`. Use them from
