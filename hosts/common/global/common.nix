@@ -12,6 +12,13 @@
       trusted-users = ["serenity"];
       experimental-features = ["nix-command" "flakes"];
     };
+
+    # Old versions fill up our small disks. The running one always stays.
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+    };
   };
 
   nixpkgs.overlays = builtins.attrValues inputs.self.overlays;

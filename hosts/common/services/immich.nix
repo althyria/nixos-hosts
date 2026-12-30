@@ -1,10 +1,22 @@
 {
   config,
   lab,
+  lib,
   hostname,
   pkgs,
   ...
-}: {
+}: let
+  version = "4.0";
+in {
+  # Immich can't go back once its database has migrated, so a new version never comes along by
+  # itself. Read its release notes and make a snapshot of route2, then change the version here.
+  assertions = [
+    {
+      assertion = lib.versions.majorMinor config.services.immich.package.version == version;
+      message = "immich: we run ${version}, but nixpkgs has ${config.services.immich.package.version}";
+    }
+  ];
+
   # A new major version starts with an empty database, so move the data over before changing this.
   services.postgresql.package = pkgs.postgresql_18;
 
@@ -37,4 +49,9 @@
       };
     };
   };
+
+  # A deploy that breaks Immich is rolled back.
+  services.pull-deploy.healthUrls = [
+    "http://${lab.hosts.${hostname}}:2283/api/server/ping"
+  ];
 }

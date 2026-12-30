@@ -16,11 +16,4 @@
     # A cleanup during a deploy could delete the system we just built.
     waitFor = ["nix-gc.service"];
   };
-
-  # Building here collects old versions quickly. The running one always stays.
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
-  };
 }

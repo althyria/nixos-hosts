@@ -88,10 +88,10 @@ A refactor shouldn't change what we run. Compare every host before and after:
 
 ## Deploying by itself
 
-Hosts that import `hosts/common/optional/pull-deploy.nix`, for now only route3, deploy `master`
-from GitHub within about 5 minutes, once the newest commit is signed and passed CI. They roll back
-if they aren't healthy afterwards. **So pushing to `master` deploys to them.** `just deploy` still
-works, and lasts until the next push that changes the host.
+Hosts that import `hosts/common/optional/pull-deploy.nix`, for now route2 and route3, deploy
+`master` from GitHub within about 5 minutes, once the newest commit is signed and passed CI. They
+roll back if they aren't healthy afterwards. **So pushing to `master` deploys to them.**
+`just deploy` still works, and lasts until the next push that changes the host.
 
 ## Adding things
 
@@ -107,4 +107,6 @@ works, and lasts until the next push that changes the host.
 - Never run `agenix generate -f`. It replaces secrets in use, which locks us out of our backups
   and Authelia's database.
 - The repository is on GitHub. Secrets only go in as `.age` files.
+- Immich can't go back after its database migrates, so a rollback doesn't undo its updates. The
+  build stops at a new minor version, see `immich.nix`: read the notes, make a snapshot, then bump.
 - Our Jellyfin patches must match the image, so update the image and nixpkgs together.
