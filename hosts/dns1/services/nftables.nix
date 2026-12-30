@@ -20,6 +20,9 @@ in {
             iifname "wlan0" ip daddr ${house.address} meta l4proto { tcp, udp } \
               th dport 32372 dnat to ${lab.hosts.celadon}
 
+            # The Asus sends SSH from the internet to 2222, so it ends up in the tarpit.
+            iifname "wlan0" ip daddr ${house.address} tcp dport 2222 dnat to ${lab.hosts.route5}
+
             # Force lab DNS through Pi-hole. Traefik is exempt so its DNS-01
             # checks can reach the public resolvers it is configured with.
             iifname "eth0" ip saddr != ${traefik} ip daddr != ${lab.gateway} \

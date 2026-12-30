@@ -24,13 +24,16 @@ kanto, Proxmox
    |-- route1     route, LXC  OpenCloud
    |-- route2     route, LXC  Immich
    |-- route3     route, LXC  Vaultwarden
-   `-- route4     route, LXC  Borg, our onsite backups
+   |-- route4     route, LXC  Borg, our onsite backups
+   `-- route5     route, LXC  endlessh, a tarpit for SSH bots
 ```
 
 - **dns1** is the lab's gateway, DNS (Pi-hole, then Unbound) and DHCP. Its WiFi is the lab's
   only way out, so if it breaks, every other host loses internet and names. Deploy it last.
 - **Web traffic** goes to Traefik on vermilion, which passes it on to `<host>.home.arpa`.
 - **Peer traffic** for qBittorrent, port 32372, goes from dns1 straight to celadon.
+- **SSH from the internet** only reaches the tarpit on route5: the Asus sends port 22 to 2222 on
+  dns1. Never forward 22 to 22, as that's our real SSH.
 - **MPD** and its music share are open to the house LAN only, without Traefik.
 - **Backups** go to route4 first, then to BorgBase.
 - **DNS** from the lab is forced through Pi-hole, except for Traefik's certificate checks.
