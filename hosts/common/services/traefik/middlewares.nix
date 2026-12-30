@@ -11,6 +11,19 @@
   ];
 in {
   services.traefik.dynamicConfigOptions.http.middlewares = {
+    # Only what suits every site, as these replace what a service sends itself.
+    security-headers.headers = {
+      stsSeconds = 31536000; # Browsers remember for a year to only use HTTPS
+      contentTypeNosniff = true; # A file is what we say it is, so uploads can't pose as scripts
+    };
+
+    # Slows down guessing passwords, per address. CrowdSec bans whoever keeps trying.
+    login-limit.rateLimit = {
+      average = 10;
+      period = "1m";
+      burst = 10;
+    };
+
     # Hides internal services from the internet, a 404 gives nothing away.
     lan-only.ipAllowList = {
       sourceRange = trustedIPs;

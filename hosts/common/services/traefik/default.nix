@@ -63,6 +63,9 @@
         websecure = {
           address = ":443";
 
+          # For every site, on top of who may enter.
+          http.middlewares = ["security-headers@file"];
+
           # Wildcard certificates, so new services need no certificate of their own.
           http.tls = {
             certResolver = "lets-encrypt";
@@ -94,11 +97,6 @@
             ];
           };
         };
-      };
-
-      # Only matters for HTTPS backends, whose certificates wouldn't be trusted.
-      serversTransport = {
-        insecureSkipVerify = true;
       };
     };
   };

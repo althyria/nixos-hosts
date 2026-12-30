@@ -10,6 +10,14 @@ in {
       })
       sites
       // {
+        # Only the login itself, so Authelia's other pages stay quick.
+        authelia-login = {
+          rule = "Host(`${sites.authelia.domain}`) && PathPrefix(`/api/firstfactor`)";
+          entryPoints = ["websecure"];
+          middlewares = ["login-limit"];
+          service = "authelia";
+        };
+
         # Traefik's own dashboard has no service of ours, so the router limits it to the LAN.
         dashboard = {
           rule = "Host(`traefik.althyria.dev`)";
