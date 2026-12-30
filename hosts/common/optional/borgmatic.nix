@@ -2,6 +2,7 @@
   config,
   lib,
   hostDir,
+  hostname,
   pkgs,
   ...
 }: let
@@ -45,11 +46,23 @@ in {
 
   config = {
     age.secrets = {
-      borg-ssh-key.rekeyFile = hostDir + "/secrets/borg-ssh-key.age";
+      borg-ssh-key = {
+        rekeyFile = hostDir + "/secrets/borg-ssh-key.age";
+        # route4 needs the public key, so that goes in keys/borg.
+        generator.script = {pkgs, ...}: ''
+          tmp=$(mktemp -d -p "''${XDG_RUNTIME_DIR-}")
+          trap 'rm -rf "$tmp"' EXIT
+          ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" -C root@${hostname} -f "$tmp/key"
+          cp "$tmp/key.pub" keys/borg/${hostname}.pub
+          cat "$tmp/key"
+        '';
+      };
 
       borgmatic-passphrase = {
         rekeyFile = hostDir + "/secrets/borgmatic-passphrase.age";
         path = "/etc/borgmatic/passphrase.txt";
+        # Words, as we may have to type it to restore.
+        generator.script = {pkgs, ...}: "${pkgs.xkcdpass}/bin/xkcdpass --numwords=12";
       };
     };
 

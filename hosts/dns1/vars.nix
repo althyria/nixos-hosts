@@ -13,7 +13,7 @@ rec {
   #
   # Adding a peer:
   #   1. on the device: wg genkey | tee priv | wg pubkey, add the pubkey here
-  #   2. wg genpsk, encrypt it to secrets/wg-psk-<name>.age
+  #   2. just secrets, which generates its preshared key in secrets/wg-psk-<name>.age
   #   3. client config: Endpoint = <house public IP>:51820, DNS = 10.42.0.1,
   #      AllowedIPs = 10.42.0.0/24, 10.161.158.0/24 (or 0.0.0.0/0 for full tunnel),
   #      PersistentKeepalive = 25

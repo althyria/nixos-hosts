@@ -9,6 +9,8 @@
 
     authelia-storage-key = {
       rekeyFile = ./authelia-storage-key.age;
+      # A new key makes the existing database unreadable.
+      generator.script = "alnum";
       owner = "authelia";
       group = "authelia";
       mode = "0400";
@@ -16,6 +18,7 @@
 
     authelia-jwt_secret = {
       rekeyFile = ./authelia-jwt_secret.age;
+      generator.script = "alnum";
       owner = "authelia";
       group = "authelia";
       mode = "0400";
@@ -31,6 +34,7 @@
 
     authelia-session_secret = {
       rekeyFile = ./authelia-session_secret.age;
+      generator.script = "alnum";
       owner = "authelia";
       group = "authelia";
       mode = "0400";
@@ -38,6 +42,7 @@
 
     authelia-oidc_hmac = {
       rekeyFile = ./authelia-oidc_hmac.age;
+      generator.script = "alnum";
       owner = "authelia";
       group = "authelia";
       mode = "0400";
@@ -45,6 +50,7 @@
 
     authelia-oidc_key = {
       rekeyFile = ./authelia-oidc_key.age;
+      generator.script = {pkgs, ...}: "${pkgs.openssl}/bin/openssl genrsa 4096";
       owner = "authelia";
       group = "authelia";
       mode = "0400";
@@ -52,6 +58,7 @@
 
     crowdsec-bouncer-key = {
       rekeyFile = ./crowdsec-bouncer-key.age;
+      generator.script = "alnum";
       owner = "traefik";
       group = "crowdsec";
       mode = "0440";

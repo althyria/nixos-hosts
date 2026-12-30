@@ -86,6 +86,13 @@ outdated HOST="celadon":
     printf '%-12s %-14s %s\n' "$name" "$ours" "$state"
   done < <(jq -r 'to_entries[] | "\(.key) \(.value)"' <<< "$images")
 
+# Never add --force-generate, it replaces the secrets we already use.
+# Generate the secrets we don't have yet, then rekey. Needs the YubiKey, in a normal terminal tab.
+secrets:
+  nix develop --command agenix generate --add-to-git
+  git add keys/borg
+  nix develop --command agenix rekey --add-to-git
+
 update:
   nix flake update
 

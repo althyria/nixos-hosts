@@ -78,7 +78,8 @@ network. Regions, towns and routes mean something, so don't flatten them.
 - `just outdated` lists containers with a newer release, `/update-celadon` updates them
 - `nix fmt .` formats everything
 - `nix build .#jellyfin-patched` builds one of our packages
-- `nix develop`, then `agenix rekey` after changing a secret or adding a host, needs the YubiKey
+- `just secrets` after changing a secret or adding a host, needs the YubiKey. It generates random
+  secrets that don't exist yet from their `generator`, then rekeys
 
 Flakes only see files git knows about, so `git add` new ones before building.
 
@@ -97,10 +98,13 @@ works, and lasts until the next push that changes the host.
 - **A service:** its file in `hosts/common/services`, an import on the host, a site in
   `sites.nix`, and its data in the host's `backups.nix`.
 - **A host:** its address in `lab.nix`, its folder in `flake.nix`, its SSH host key next to its
-  configuration, then rekey. To back it up, add its Borg key in `keys/borg` too.
+  configuration, then `just secrets`. If it has a `backups.nix`, that makes its Borg key and
+  passphrase too. Copy both to the USB stick, and its repository key once it has a backup.
 
 ## Careful
 
 - Never change `system.stateVersion`.
+- Never run `agenix generate -f`. It replaces secrets in use, which locks us out of our backups
+  and Authelia's database.
 - The repository is on GitHub. Secrets only go in as `.age` files.
 - Our Jellyfin patches must match the image, so update the image and nixpkgs together.
