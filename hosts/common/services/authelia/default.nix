@@ -140,6 +140,21 @@
           }
 
           {
+            client_id = "grafana";
+            client_name = "Grafana";
+            client_secret = "$pbkdf2-sha512$310000$pMuLT1UO4ukW9bLFFjLbDQ$9CUS9SNUXEuOGaoQLyUzLrQbcVQBO5jfoJGi.UCByQ4CmADWDAEcMKhY6vLKN/JEr3bDpWD1GKSP8vHH/evuhw";
+            public = false;
+            authorization_policy = "two_factor";
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            redirect_uris = ["https://grafana.althyria.dev/login/generic_oauth"];
+            scopes = ["openid" "profile" "email" "groups"];
+            response_types = ["code"];
+            grant_types = ["authorization_code"];
+            token_endpoint_auth_method = "client_secret_basic";
+          }
+
+          {
             client_id = "vaultwarden";
             client_name = "Vaultwarden";
             client_secret = "$pbkdf2-sha512$310000$HgBrbr6Qzjs7SwrZLAcojA$xhJm3gQHVZB4vkt4xFX6X0JT1msUjWK0jWzaOnLChp7cGdyhTdo95OAtNGA8r2bmMBTHL7oQJ/mHftFkTfXKvw";

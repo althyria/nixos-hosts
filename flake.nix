@@ -51,6 +51,7 @@
 
           # Kanto
           celadon.hostDir = ./hosts/kanto/towns/celadon;
+          lavender.hostDir = ./hosts/kanto/towns/lavender;
           saffron.hostDir = ./hosts/kanto/towns/saffron;
           vermilion.hostDir = ./hosts/kanto/towns/vermilion;
           route1.hostDir = ./hosts/kanto/routes/route1;

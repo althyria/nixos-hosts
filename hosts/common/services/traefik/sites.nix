@@ -1,4 +1,4 @@
-# Everything we serve, see routers.nix for how Traefik uses it. The middleware decides who gets in:
+# Everything we serve, for Traefik and our monitoring. The middleware decides who gets in:
 # crowdsec for public sites, lan-only for the rest.
 {
   # Public
@@ -66,6 +66,11 @@
   };
 
   # Personal
+  grafana = {
+    domain = "grafana.althyria.dev";
+    url = "http://lavender.home.arpa:3000";
+    middleware = "lan-only";
+  };
   opencloud = {
     domain = "bin.0x3b.sh";
     url = "http://route1.home.arpa:9200";

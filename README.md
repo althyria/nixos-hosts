@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/althyria/nixos-hosts/actions/workflows/ci.yml/badge.svg)](https://github.com/althyria/nixos-hosts/actions/workflows/ci.yml)
 
-My home lab as code: nine NixOS machines in one flake, eight on Proxmox and one Raspberry Pi.
+My home lab as code: ten NixOS machines in one flake, nine on Proxmox and one Raspberry Pi.
 Network, firewall, single sign-on, secrets and services are all in this repository.
 
 ## Architecture
@@ -18,6 +18,7 @@ flowchart TD
       vermilion["<b>vermilion</b>, LXC<br/>Traefik, Authelia, CrowdSec"]
       celadon["<b>celadon</b>, VM<br/>Jellyfin, Navidrome, MPD, media stack"]
       saffron["<b>saffron</b>, LXC<br/>Forgejo, Opengist"]
+      lavender["<b>lavender</b>, LXC<br/>Prometheus, Loki, Grafana, Alertmanager"]
       route1["<b>route1</b>, LXC<br/>OpenCloud"]
       route2["<b>route2</b>, LXC<br/>Immich"]
       route3["<b>route3</b>, LXC<br/>Vaultwarden"]
@@ -26,7 +27,7 @@ flowchart TD
     end
     dns1 --> vermilion
     dns1 -->|"SSH bots"| route5
-    vermilion --> celadon & saffron & route1 & route2 & route3
+    vermilion --> celadon & saffron & lavender & route1 & route2 & route3
     vermilion & celadon & saffron & route1 & route2 -.->|backups| route4
   end
 ```

@@ -90,7 +90,7 @@ outdated HOST="celadon":
 # Generate the secrets we don't have yet, then rekey. Needs the YubiKey, in a normal terminal tab.
 secrets:
   nix develop --command agenix generate --add-to-git
-  git add keys/borg
+  git add keys
   nix develop --command agenix rekey --add-to-git
 
 update:
