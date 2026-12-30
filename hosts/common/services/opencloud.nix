@@ -80,6 +80,9 @@
     };
   };
 
+  # A deploy that breaks OpenCloud is rolled back.
+  services.pull-deploy.healthUrls = ["http://${lab.hosts.${hostname}}:9200/healthz"];
+
   # Traefik reaches us over the LAN.
   networking.firewall.allowedTCPPorts = [9200];
 }

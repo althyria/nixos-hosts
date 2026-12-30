@@ -1,15 +1,11 @@
-{config, ...}: {
+{...}: {
   services.forgejo = {
     enable = true;
     stateDir = "/var/lib/forgejo";
 
     database = {
-      host = "127.0.0.1";
-      name = "forgejo";
       path = "/var/lib/forgejo/data/forgejo.db";
       type = "sqlite3";
-      user = "forgejo";
-      passwordFile = config.age.secrets.forgejo-dbpassword.path;
     };
 
     settings = {
@@ -31,6 +27,9 @@
       log.LEVEL = "Info";
     };
   };
+
+  # A deploy that breaks Forgejo is rolled back.
+  services.pull-deploy.healthUrls = ["http://127.0.0.1:3000/api/healthz"];
 
   # Traefik reaches us over the LAN.
   networking.firewall.allowedTCPPorts = [3000];

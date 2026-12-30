@@ -25,6 +25,7 @@ often in one we'd skip. Get them from GitHub, such as
 | Jellyfin | `jellyfin/jellyfin` |
 | Navidrome | `navidrome/navidrome` |
 | Sonarr, Radarr, Lidarr, Prowlarr | `Sonarr/Sonarr`, `Radarr/Radarr`, `Lidarr/Lidarr`, `Prowlarr/Prowlarr` |
+| Bazarr | `morpheus65535/bazarr` |
 | Seerr | `seerr-team/seerr` |
 | qBittorrent | `qbittorrent/qBittorrent`, notes are in its `Changelog` file |
 

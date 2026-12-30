@@ -17,7 +17,8 @@ in {
       rejectStatusCode = 404;
     };
 
-    # Asks Authelia whether someone is logged in.
+    # Asks Authelia whether someone is logged in. No site uses it yet, it's for services without a
+    # login of their own.
     authelia.forwardAuth = {
       address = "http://127.0.0.1:9091/api/authz/forward-auth";
       trustForwardHeader = true;

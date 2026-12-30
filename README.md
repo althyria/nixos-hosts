@@ -57,6 +57,7 @@ Every push to `master` and every pull request:
 2. scans the whole git history for secrets
 3. evaluates every host
 4. builds every host, with the Raspberry Pi on an ARM runner
+5. tests our deploy module in a VM
 
 The list of hosts comes from the flake, so a new one is built without touching the workflow. CI
 has no keys to the lab. Deploying is a separate step, approved with the YubiKey.

@@ -1,6 +1,11 @@
 {lib, ...}: let
-  # The *arrs and Seerr share an image and settings, and only differ in these.
+  # The *arrs, Bazarr and Seerr share an image and settings, and only differ in these.
   apps = {
+    bazarr = {
+      version = "1.6.3";
+      port = 6767;
+      library = true; # Puts subtitles next to our films and series
+    };
     lidarr = {
       version = "3.1.6.5079";
       port = 8686;

@@ -12,6 +12,7 @@
       "/srv/containers/lidarr"
       "/srv/containers/radarr"
       "/srv/containers/sonarr"
+      "/srv/containers/bazarr"
       # Torrents
       "/srv/containers/qbittorrent"
       # Requests
@@ -25,6 +26,7 @@
       lidarr = "/srv/containers/lidarr/lidarr.db";
       radarr = "/srv/containers/radarr/radarr.db";
       sonarr = "/srv/containers/sonarr/sonarr.db";
+      bazarr = "/srv/containers/bazarr/db/bazarr.db";
       seerr = "/srv/containers/seerr/db/db.sqlite3";
     };
   };

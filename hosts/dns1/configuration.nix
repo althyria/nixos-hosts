@@ -58,6 +58,10 @@ in {
   services.resolved.enable = false;
   networking.nameservers = lib.mkForce ["127.0.0.1"];
 
+  # The Pi has no clock of its own, and Unbound can't check signatures while the time is wrong. So
+  # these are addresses, Cloudflare's time servers, and don't need DNS.
+  services.timesyncd.servers = ["162.159.200.1" "162.159.200.123"];
+
   # PAM already refuses passwords over SSH, so don't offer the prompt either.
   services.openssh.settings.KbdInteractiveAuthentication = false;
 

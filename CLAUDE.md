@@ -19,7 +19,7 @@ lab LAN, 10.42.0.0/24
    |
 kanto, Proxmox
    |-- vermilion  town, LXC   Traefik, Authelia, CrowdSec
-   |-- celadon    town, VM    Jellyfin, Navidrome, the *arrs, Seerr, qBittorrent, MPD
+   |-- celadon    town, VM    Jellyfin, Navidrome, the *arrs, Bazarr, Seerr, qBittorrent, MPD
    |-- saffron    town, LXC   Forgejo, Opengist
    |-- route1     route, LXC  OpenCloud
    |-- route2     route, LXC  Immich
@@ -46,12 +46,14 @@ there instead of repeating them. Statics are below `10.42.0.100`, DHCP hands out
 | `hosts/<region>/routes/<name>` | a host that runs one service |
 | `hosts/dns1` | the Pi, which isn't part of a region |
 | `hosts/common/global` | what every host gets |
-| `hosts/common/optional` | what a host can import: `lxc`, `borgmatic` |
+| `hosts/common/optional` | what a host can import: `lxc`, `borgmatic`, `pull-deploy` |
 | `hosts/common/services`, `containers` | our own setup of a service, on once imported |
 | `modules/nixos` | reusable modules with options, off until enabled, nothing of ours in them |
 | `tests` | VM tests of our modules, run with `nix build .#checks.x86_64-linux.<name>` |
 | `pkgs`, `overlays` | our own packages, and changes to those in nixpkgs |
 | `lib` | `mkHost`, which builds a host from its folder |
+| `keys` | public keys: ours, and those our hosts use |
+| `secrets/rekeyed` | made by `just secrets`, never edit it by hand |
 
 A region is a Proxmox host. Kanto is the first, and the next one gets its own region on the same
 network. Regions, towns and routes mean something, so don't flatten them.

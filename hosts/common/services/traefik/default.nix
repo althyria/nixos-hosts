@@ -1,7 +1,7 @@
 {config, ...}: {
   imports = [
     ./middlewares.nix
-    ./sites.nix
+    ./routers.nix
   ];
 
   # Reverse proxy in front of everything we serve.
@@ -15,7 +15,7 @@
     # Read once at startup, so a change here restarts Traefik.
     staticConfigOptions = {
       api = {
-        # Serve the dashboard through our own router in sites.nix, not on an open port.
+        # Serve the dashboard through our own router in routers.nix, not on an open port.
         insecure = false;
         dashboard = true;
       };
@@ -111,5 +111,22 @@
     Group = "traefik";
     LogsDirectory = "traefik";
     LogsDirectoryMode = "0755";
+  };
+
+  # The access log grows with every request, so keep two weeks of it.
+  services.logrotate.settings.traefik = {
+    files = "/var/log/traefik/*.log";
+    su = "traefik traefik";
+    frequency = "daily";
+    rotate = 14;
+    compress = true;
+    # CrowdSec may still be reading the newest one.
+    delaycompress = true;
+    missingok = true;
+    notifempty = true;
+    # Traefik opens new files on this signal, and creates them itself.
+    create = false;
+    sharedscripts = true;
+    postrotate = "systemctl kill --signal=USR1 --kill-whom=main traefik.service";
   };
 }

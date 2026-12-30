@@ -25,4 +25,9 @@
 
     environmentFile = config.age.secrets.opengist-oauth-secret.path;
   };
+
+  # A deploy that breaks Opengist is rolled back.
+  services.pull-deploy.healthUrls = [
+    "http://127.0.0.1:${toString config.services.opengist.port}/healthcheck"
+  ];
 }
