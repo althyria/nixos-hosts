@@ -74,6 +74,7 @@
         ipv6 = false;
         hosts = [
           "bc:24:11:b3:74:86,${lab.hosts.celadon},celadon,infinite"
+          "bc:24:11:00:00:24,${lab.hosts.cinnabar},cinnabar,infinite"
         ];
       };
     };

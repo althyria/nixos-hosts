@@ -8,7 +8,7 @@
     # Helpers for building outputs for every system.
     flake-utils.url = "github:numtide/flake-utils";
 
-    # Declarative disk layouts, for celadon.
+    # Declarative disk layouts, for our VMs.
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -51,6 +51,7 @@
 
           # Kanto
           celadon.hostDir = ./hosts/kanto/towns/celadon;
+          cinnabar.hostDir = ./hosts/kanto/towns/cinnabar;
           lavender.hostDir = ./hosts/kanto/towns/lavender;
           saffron.hostDir = ./hosts/kanto/towns/saffron;
           vermilion.hostDir = ./hosts/kanto/towns/vermilion;

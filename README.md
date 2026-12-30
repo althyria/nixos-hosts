@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/althyria/nixos-hosts/actions/workflows/ci.yml/badge.svg)](https://github.com/althyria/nixos-hosts/actions/workflows/ci.yml)
 
-My home lab as code: ten NixOS machines in one flake, nine on Proxmox and one Raspberry Pi.
+My home lab as code: eleven NixOS machines in one flake, ten on Proxmox and one Raspberry Pi.
 Network, firewall, single sign-on, secrets and services are all in this repository.
 
 ## Architecture
@@ -19,6 +19,7 @@ flowchart TD
       celadon["<b>celadon</b>, VM<br/>Jellyfin, Navidrome, MPD, media stack"]
       saffron["<b>saffron</b>, LXC<br/>Forgejo, Opengist"]
       lavender["<b>lavender</b>, LXC<br/>Prometheus, Loki, Grafana, Alertmanager"]
+      cinnabar["<b>cinnabar</b>, VM<br/>CI runner, binary cache"]
       route1["<b>route1</b>, LXC<br/>OpenCloud"]
       route2["<b>route2</b>, LXC<br/>Immich"]
       route3["<b>route3</b>, LXC<br/>Vaultwarden"]

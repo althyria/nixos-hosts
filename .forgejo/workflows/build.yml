@@ -1,0 +1,44 @@
+# Builds our hosts at home, so cinnabar can serve them as a cache. The CI that decides whether a
+# commit gets deployed runs on GitHub, see .github/workflows/ci.yml.
+name: Build
+
+# Never for pull requests, as those would run someone else's code in our lab.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: nixos
+    env:
+      FLAKE: git+${{ github.server_url }}/${{ github.repository }}?ref=master&rev=${{ github.sha }}
+    steps:
+      # One at a time, as evaluating them together needs too much memory.
+      - name: Build every x86 host
+        run: |
+          hosts=$(nix eval --raw "$FLAKE#nixosConfigurations" --apply '
+            hosts: toString (builtins.filter
+              (name: hosts.${name}.pkgs.stdenv.hostPlatform.isx86_64)
+              (builtins.attrNames hosts))')
+
+          # The links keep the newest build of each host out of the weekly cleanup.
+          mkdir -p "$HOME/builds"
+
+          failed=""
+          for host in $hosts; do
+            echo "::group::$host"
+            nix build --print-build-logs --out-link "$HOME/builds/$host" \
+              "$FLAKE#nixosConfigurations.$host.config.system.build.toplevel" || failed+=" $host"
+            echo "::endgroup::"
+          done
+
+          if [[ -n $failed ]]; then
+            echo "failed:$failed"
+            exit 1
+          fi

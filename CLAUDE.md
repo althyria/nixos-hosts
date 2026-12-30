@@ -22,6 +22,7 @@ kanto, Proxmox
    |-- celadon    town, VM    Jellyfin, Navidrome, the *arrs, Bazarr, Seerr, qBittorrent, MPD
    |-- saffron    town, LXC   Forgejo, Opengist
    |-- lavender   town, LXC   Prometheus, Loki, Grafana, Alertmanager
+   |-- cinnabar   town, VM    Forgejo's runner, and the cache it fills
    |-- route1     route, LXC  OpenCloud
    |-- route2     route, LXC  Immich
    |-- route3     route, LXC  Vaultwarden
@@ -41,6 +42,8 @@ kanto, Proxmox
 - **MPD** and its music share are open to the house LAN only, without Traefik.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
   restore its newest one from route4.
+- **CI** on GitHub decides what may be deployed. cinnabar only builds, so if it's down, hosts
+  build for themselves. Its jobs can't reach our other hosts.
 - **Monitoring** covers every host in `lab.nix` and every site in `sites.nix` by itself.
 - **Logs** of every host go to lavender's Loki, which keeps them for 30 days. They hold addresses
   and names, so only `grafana-admins` can open Grafana.
@@ -67,8 +70,9 @@ there instead of repeating them. Statics are below `10.42.0.100`, DHCP hands out
 | `tests` | VM tests of our modules, run with `nix build .#checks.x86_64-linux.<name>` |
 | `pkgs`, `overlays` | our own packages, and changes to those in nixpkgs |
 | `lib` | `mkHost`, which builds a host from its folder |
-| `keys` | public keys: ours, and those our hosts use |
+| `keys` | public keys: ours, and those our hosts and cache use |
 | `secrets/rekeyed` | made by `just secrets`, never edit it by hand |
+| `.github`, `.forgejo` | GitHub's checks, and the builds on cinnabar |
 
 A region is a Proxmox host. Kanto is the first, and the next one gets its own region on the same
 network. Regions, towns and routes mean something, so don't flatten them.
