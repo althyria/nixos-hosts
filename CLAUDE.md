@@ -123,7 +123,8 @@ roll back if they aren't healthy afterwards. **So pushing to `master` deploys to
 - **A host:** its address in `lab.nix`, its folder in `flake.nix`, its SSH host key next to its
   configuration, then `just secrets`. If it has a `backups.nix`, that makes its Borg key and
   passphrase too. Copy both to the USB stick, and its repository key once it has a backup. For
-  Grafana's map, give it a place in `monitoring/map.nix` and a Pokémon in `sprites.nix`.
+  Grafana's map, give it a place in `map.nix` and a Pokémon in `sprites.nix`, both in
+  `hosts/common/services/monitoring/dashboards`.
 
 ## Careful
 

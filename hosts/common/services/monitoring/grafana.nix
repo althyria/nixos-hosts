@@ -6,16 +6,14 @@
 }: let
   port = 3000;
   inherit (config.services) loki prometheus;
-  dashboards = pkgs.writeTextDir "lab.json" (
-    builtins.toJSON (import ./dashboard.nix {inherit lib;})
-  );
+  dashboards = import ./dashboards {inherit lib pkgs;};
 
   # Grafana's own files, and our map next to them.
   staticFiles = pkgs.runCommand "grafana-public" {} ''
     mkdir -p $out/lab
     ln -s ${config.services.grafana.package}/share/grafana/public/* $out
-    cp ${./map.svg} $out/lab/map.svg
-    ln -s ${import ./sprites.nix {inherit lib pkgs;}}/* $out/lab
+    cp ${./dashboards/map.svg} $out/lab/map.svg
+    ln -s ${import ./dashboards/sprites.nix {inherit lib pkgs;}}/* $out/lab
   '';
   secretFile = name: "$__file{${config.age.secrets.${name}.path}}";
 in {

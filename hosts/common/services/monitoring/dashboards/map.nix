@@ -55,10 +55,18 @@
   };
 
   host = name: let
+    links = [
+      {
+        title = name;
+        url = "/d/host?var-host=${name}";
+        oneClick = true;
+      }
+    ];
     x = lib.elemAt places.${name} 0;
     y = lib.elemAt places.${name} 1;
   in [
     (element name x (y - 4) 9 20 {
+      inherit links;
       background = {
         color.fixed = "transparent";
         image = fixed "${files}/${name}.gif";
@@ -66,19 +74,18 @@
     })
     # Its name turns red when it's down.
     (element "${name} name" x (y + 8.5) 7.5 4.6 {
+      inherit links;
       background.color.fixed = colors.bg1; # Keeps the road from running through it
       config = text 14 {field = "up ${name}";} (fixed name);
     })
   ];
 in {
-  root = {
-    name = "kanto";
-    type = "frame";
-    background = {
-      color.fixed = "transparent";
-      image = fixed "${files}/map.svg";
-      size = "fill";
-    };
-    elements = lib.concatMap host hosts;
+  name = "kanto";
+  type = "frame";
+  background = {
+    color.fixed = "transparent";
+    image = fixed "${files}/map.svg";
+    size = "fill";
   };
+  elements = lib.concatMap host hosts;
 }
