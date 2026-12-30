@@ -5,6 +5,9 @@
     security-webhook.rekeyFile = ./security-webhook.age;
     tarpit-webhook.rekeyFile = ./tarpit-webhook.age;
 
+    # Where we report that we're still alive, written as url = "<address>" for curl.
+    watcher-url.rekeyFile = ./watcher-url.age;
+
     # Counts who's watching. It's written as Token="<key>", the way Jellyfin wants to get it.
     jellyfin-api-key.rekeyFile = ./jellyfin-api-key.age;
 

@@ -55,6 +55,13 @@
         node_filesystem_avail_bytes{fstype=~"ext4|vfat", mountpoint!="/nix/store"}
           / node_filesystem_size_bytes < 0.1
       '')
+    # A disk can hold only so many files, and Nix has a lot of tiny ones.
+    (alert "Disk is running out of files" "15m"
+      "{{ $labels.instance }}:{{ $labels.mountpoint }} has {{ $value | humanizePercentage }} left"
+      ''
+        node_filesystem_files_free{fstype="ext4", mountpoint!="/nix/store"}
+          / node_filesystem_files < 0.1
+      '')
     (alert "Memory is nearly full" "15m"
       "{{ $labels.instance }} has {{ $value | humanizePercentage }} left" ''
         node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1

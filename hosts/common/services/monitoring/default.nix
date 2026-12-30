@@ -8,5 +8,6 @@
     ./loki.nix
     ./prometheus.nix
     ./tarpit.nix
+    ./watcher.nix
   ];
 }
