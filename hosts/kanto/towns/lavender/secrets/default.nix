@@ -3,6 +3,7 @@
     # Anyone who has these addresses can post in our channels.
     discord-webhook.rekeyFile = ./discord-webhook.age;
     security-webhook.rekeyFile = ./security-webhook.age;
+    tarpit-webhook.rekeyFile = ./tarpit-webhook.age;
 
     # Authelia has its hash, so change both together.
     grafana-oauth-secret = {

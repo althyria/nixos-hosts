@@ -5,5 +5,6 @@
     ./grafana.nix
     ./loki.nix
     ./prometheus.nix
+    ./tarpit.nix
   ];
 }
