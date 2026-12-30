@@ -49,7 +49,8 @@ in {
         auth_style = "InHeader";
         # Logs can hold addresses and names, so nobody else gets in.
         allowed_groups = "grafana-admins";
-        role_attribute_path = "'Admin'";
+        role_attribute_path = "contains(groups[*], 'grafana-admins') && 'Admin'";
+        role_attribute_strict = true; # Without a role, refuse instead of making them a viewer
       };
 
       dashboards.default_home_dashboard_path = "${dashboards}/lab.json";

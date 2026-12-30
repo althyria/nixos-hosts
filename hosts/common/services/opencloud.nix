@@ -15,6 +15,8 @@
     environment = {
       OC_INSECURE = "true";
       PROXY_TLS = "false";
+      # Its own choice is 9100, where every host shares its metrics.
+      WEB_HTTP_ADDR = "127.0.0.1:9099";
       OC_OIDC_ISSUER = "https://auth.0x3b.sh";
       OC_EXCLUDE_RUN_SERVICES = "idp";
       PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD = "jwt";

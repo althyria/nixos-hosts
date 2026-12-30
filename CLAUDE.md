@@ -45,8 +45,8 @@ kanto, Proxmox
 - **Logs** of every host go to lavender's Loki, which keeps them for 30 days. They hold addresses
   and names, so only `grafana-admins` can open Grafana.
 - **Alerts** go from lavender to Discord. Only send hosts and states there, no logs or addresses.
-- **Security holes** in what we run are looked up at 8:00, and go to a channel of their own with a
-  few news stories. A new service needs its repository in `hosts/common/global/versions.nix`.
+- **Security holes** in what we run are looked up at 8:00, and go to a channel of their own. A new
+  service needs its repository in `hosts/common/global/versions.nix`.
 - **DNS** from the lab is forced through Pi-hole, except for Traefik's certificate checks.
 
 Addresses live in `lab.nix`, and those on the house side in `hosts/dns1/vars.nix`. Use them from
