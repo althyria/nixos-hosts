@@ -31,4 +31,9 @@ in {
       ];
     }
   ];
+
+  # NixOS lets it ping, but then takes that away again with an empty limit.
+  systemd.services.prometheus-blackbox-exporter.serviceConfig.CapabilityBoundingSet = [
+    "CAP_NET_RAW"
+  ];
 }
