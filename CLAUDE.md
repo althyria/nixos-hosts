@@ -42,8 +42,9 @@ kanto, Proxmox
 - **MPD** and its music share are open to the house LAN only, without Traefik.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
   restore its newest one from route4.
-- **CI** on GitHub decides what may be deployed. cinnabar only builds, so if it's down, hosts
-  build for themselves. Its jobs can't reach our other hosts.
+- **CI** on GitHub decides what may be deployed. cinnabar only builds, and the x86
+  hosts copy from its cache. If it's down, they build for themselves. Its jobs can't reach our
+  other hosts.
 - **Monitoring** covers every host in `lab.nix` and every site in `sites.nix` by itself.
 - **Logs** of every host go to lavender's Loki, which keeps them for 30 days. They hold addresses
   and names, so only `grafana-admins` can open Grafana.

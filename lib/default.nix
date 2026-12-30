@@ -14,6 +14,7 @@
         [
           (hostDir + "/configuration.nix")
           ../hosts/common/global/age.nix
+          ../hosts/common/global/cache.nix
           ../hosts/common/global/common.nix
           ../hosts/common/global/logs.nix
           ../hosts/common/global/metrics.nix

@@ -5,8 +5,9 @@ build *ARGS:
   nix run nixpkgs#nixos-rebuild -- build --flake .#{{ARGS}}
 
 # Forward our SSH agent so a YubiKey touch can approve sudo on the host.
+# The host copies what it can from our cache, so not everything goes through this machine.
 deploy *ARGS:
-  NIX_SSHOPTS="-A" nix run nixpkgs#nixos-rebuild -- switch --flake .#{{ARGS}} --target-host {{ARGS}} --sudo
+  NIX_SSHOPTS="-A" nix run nixpkgs#nixos-rebuild -- switch --flake .#{{ARGS}} --target-host {{ARGS}} --sudo --use-substitutes
 
 # Use the password instead, for hosts that don't have YubiKey sudo yet.
 deploy-password *ARGS:
