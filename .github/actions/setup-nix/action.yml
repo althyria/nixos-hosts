@@ -1,0 +1,20 @@
+name: Set up Nix
+description: Installs Nix and fetches our flake's inputs
+
+runs:
+  using: composite
+  steps:
+    - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+    # They come from several git servers, and one that's briefly down shouldn't fail the run.
+    - name: Fetch the inputs
+      shell: bash
+      run: |
+        for attempt in 1 2 3; do
+          if nix flake archive; then
+            exit 0
+          fi
+          echo "::warning::attempt $attempt to fetch the inputs failed"
+          sleep $((attempt * 20))
+        done
+        exit 1

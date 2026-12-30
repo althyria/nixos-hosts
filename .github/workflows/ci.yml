@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0 # The secret scan reads the whole history.
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: ./.github/actions/setup-nix
 
       - name: Check the formatting
         run: nix fmt -- --check .
@@ -66,7 +66,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: ./.github/actions/setup-nix
 
       - name: Build
         env:
@@ -84,7 +84,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: ./.github/actions/setup-nix
 
       - name: Test pull-deploy
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.pull-deploy
