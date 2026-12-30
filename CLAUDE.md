@@ -35,7 +35,8 @@ kanto, Proxmox
 - **SSH from the internet** only reaches the tarpit on route5: the Asus sends port 22 to 2222 on
   dns1. Never forward 22 to 22, as that's our real SSH.
 - **CrowdSec** on vermilion keeps every ban. A host whose own logs show attackers, for now route5,
-  runs one too and reports to it, see `endlessh.nix`. Both use our fork, `nix-flake-crowdsec`.
+  runs one too and reports to it, see `endlessh.nix`. Both use our fork,
+  `nix-flake-crowdsec`. It lives on Codeberg, but we fetch its copy on GitHub, so push to both.
 - **MPD** and its music share are open to the house LAN only, without Traefik.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
   restore its newest one from route4.

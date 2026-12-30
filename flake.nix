@@ -17,8 +17,9 @@
     agenix-rekey.url = "github:oddlama/agenix-rekey";
     agenix-rekey.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Our fork of the CrowdSec module, used instead of the one in nixpkgs.
-    crowdsec.url = "git+https://codeberg.org/althyria/nix-flake-crowdsec.git";
+    # Our fork of the CrowdSec module, used instead of the one in nixpkgs. It lives on Codeberg, but
+    # that's down more often than GitHub, which our CI needs anyway.
+    crowdsec.url = "github:althyria/nix-flake-crowdsec";
     crowdsec.inputs.nixpkgs.follows = "nixpkgs";
   };
 
