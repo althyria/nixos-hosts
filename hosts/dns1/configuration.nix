@@ -12,6 +12,7 @@ in {
     ./services/wireguard.nix
     ./services/firewall.nix
     ./services/nftables.nix
+    ./services/shaping.nix
     ./services/unbound.nix
     ./services/sinkhole.nix
     # Secrets
