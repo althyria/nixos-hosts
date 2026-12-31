@@ -7,6 +7,16 @@
   # so only this host has it.
   services.postfix = {
     enable = true;
+
+    # Our services give their own name. Anything else, like kanto's reports, only has an address.
+    enableHeaderChecks = true;
+    headerChecks = [
+      {
+        pattern = "/^From: *<?[^<>\" ]+@[^<>\" ]+>? *$/";
+        action = "REPLACE From: Professor Oak <admin@althyria.dev>";
+      }
+    ];
+
     settings.main = {
       myhostname = "route7.home.arpa";
       mydestination = ["localhost"];
@@ -21,7 +31,7 @@
 
       # StartMail only takes mail from an address of ours. The name in front of it stays.
       local_header_rewrite_clients = ["permit_mynetworks"];
-      sender_canonical_maps = ["static:lab@0x3b.sh"];
+      sender_canonical_maps = ["static:admin@althyria.dev"];
 
       # We only write to ourselves, so nobody can send spam in our name.
       smtpd_relay_restrictions = [

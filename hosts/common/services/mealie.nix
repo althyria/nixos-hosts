@@ -13,7 +13,7 @@
       SMTP_PORT = 25;
       SMTP_AUTH_STRATEGY = "NONE";
       SMTP_FROM_NAME = "Mealie";
-      SMTP_FROM_EMAIL = "lab@0x3b.sh";
+      SMTP_FROM_EMAIL = "admin@althyria.dev";
 
       # We log in with Authelia, everyone else with the account they were invited to.
       OIDC_AUTH_ENABLED = true;

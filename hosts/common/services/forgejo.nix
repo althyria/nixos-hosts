@@ -29,7 +29,7 @@
         PROTOCOL = "smtp";
         SMTP_ADDR = "route7.home.arpa";
         SMTP_PORT = 25;
-        FROM = "Forgejo <lab@0x3b.sh>";
+        FROM = "Forgejo <admin@althyria.dev>";
       };
       log.LEVEL = "Info";
     };

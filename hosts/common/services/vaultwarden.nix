@@ -10,7 +10,7 @@
       SMTP_HOST = "route7.home.arpa";
       SMTP_PORT = 25;
       SMTP_SECURITY = "off";
-      SMTP_FROM = "lab@0x3b.sh";
+      SMTP_FROM = "admin@althyria.dev";
       SMTP_FROM_NAME = "Vaultwarden";
       SIGNUPS_ALLOWED = false;
       INVITATIONS_ALLOWED = false;

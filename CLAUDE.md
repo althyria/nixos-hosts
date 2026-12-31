@@ -45,7 +45,7 @@ kanto, Proxmox
 - **MPD** and its music share are open to the house LAN only, without Traefik. So are the game
   servers on fuchsia. Deploy it only while nobody plays.
 - **Mail** from our services goes to route7, port 25 without a login, which hands it to StartMail. It
-  only sends to our own domains, and everything comes from `lab@0x3b.sh`.
+  only sends to our own domains, and everything comes from `admin@althyria.dev`.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
   restore its newest one from route4.
 - **CI** on GitHub decides what may be deployed. cinnabar only builds, and the x86

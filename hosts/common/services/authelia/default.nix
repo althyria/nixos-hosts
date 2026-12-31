@@ -51,7 +51,7 @@
         disable_startup_check = true; # Logging in has to work without mail too
         smtp = {
           address = "smtp://route7.home.arpa:25";
-          sender = "Authelia <lab@0x3b.sh>";
+          sender = "Authelia <admin@althyria.dev>";
           disable_require_tls = true; # It's only inside the lab
         };
       };
