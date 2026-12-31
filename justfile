@@ -20,8 +20,17 @@ boot *ARGS:
 
 # Look at a host without a touch: version, problems, status <unit> or logs <unit>.
 observe HOST *COMMAND:
-  @ssh -n -F none -i ~/.ssh/observer -o IdentityAgent=none -o BatchMode=yes \
-    -o ConnectTimeout=5 observer@{{HOST}}.home.arpa {{COMMAND}}
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  # Our repo knows every host's key, so this also works on a new PC.
+  known_hosts=$(mktemp)
+  trap 'rm -f "$known_hosts"' EXIT
+  key=$(find hosts -path '*/{{HOST}}/ssh_host_ed25519_key.pub' -exec cat {} +)
+  echo "{{HOST}}.home.arpa $key" > "$known_hosts"
+
+  ssh -n -F none -i ~/.ssh/observer -o IdentityAgent=none -o BatchMode=yes -o ConnectTimeout=5 \
+    -o UserKnownHostsFile="$known_hosts" observer@{{HOST}}.home.arpa {{COMMAND}}
 
 # Compare what our hosts run with what this repo builds.
 status *HOSTS:
