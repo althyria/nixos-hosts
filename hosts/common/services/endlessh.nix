@@ -52,5 +52,8 @@ in {
     ];
   };
 
+  # A deploy that breaks the tarpit is rolled back.
+  services.pull-deploy.healthUrls = ["http://127.0.0.1:${toString metricsPort}/metrics"];
+
   networking.firewall.allowedTCPPorts = [metricsPort];
 }

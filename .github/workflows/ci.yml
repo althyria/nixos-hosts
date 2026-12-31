@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    # The second one is our weekly update, see .forgejo/workflows/update.yml.
+    branches: [master, update]
   pull_request:
   workflow_dispatch:
 

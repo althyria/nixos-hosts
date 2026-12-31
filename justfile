@@ -94,6 +94,15 @@ secrets:
   git add keys
   nix develop --command agenix rekey --add-to-git
 
+# Take over the weekly update, once you've read its pull request. Then push it.
+accept-update:
+  git fetch origin update
+  git diff --quiet HEAD -- flake.lock
+  # Ours must not have changed since, or we'd undo that.
+  git diff --quiet FETCH_HEAD^ HEAD -- flake.lock
+  git restore --source FETCH_HEAD --staged --worktree flake.lock
+  git commit --message "update our inputs" -- flake.lock
+
 update:
   nix flake update
 

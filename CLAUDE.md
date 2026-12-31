@@ -112,10 +112,18 @@ A refactor shouldn't change what we run. Compare every host before and after:
 
 ## Deploying by itself
 
-Hosts that import `hosts/common/optional/pull-deploy.nix`, for now route1 to route3, deploy
-`master` from GitHub within about 5 minutes, once the newest commit is signed and passed CI. They
-roll back if they aren't healthy afterwards. **So pushing to `master` deploys to them.**
+Hosts that import `hosts/common/optional/pull-deploy.nix`, for now route1 to route5 and lavender,
+deploy `master` from GitHub within about 5 minutes, once the newest commit is signed and passed CI.
+They roll back if they aren't healthy afterwards. **So pushing to `master` deploys to them.**
 `just deploy` still works, and lasts until the next push that changes the host.
+
+## Weekly updates
+
+Every Saturday morning cinnabar updates our inputs, except for those we maintain ourselves, and
+builds every x86 host with them. It then opens a pull request on Forgejo with the versions that
+change and what broke. GitHub builds the same branch, for dns1. Never merge it in the browser, as
+nothing deploys without our signature. `just accept-update` takes over its `flake.lock` in a commit
+of our own.
 
 ## Adding things
 

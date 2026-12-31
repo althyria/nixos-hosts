@@ -1,0 +1,24 @@
+# Proposes our weekly update, see pkgs/propose-update. It can't deploy anything, as our hosts only
+# take commits we signed.
+name: Update
+
+on:
+  schedule:
+    - cron: "0 20 * * 5" # Saturday at 4:00 in Perth, so it's there for our morning coffee
+  workflow_dispatch:
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: nixos
+    env:
+      SERVER: ${{ github.server_url }}
+      REPOSITORY: ${{ github.repository }}
+      # Only for this run and this repository.
+      TOKEN: ${{ github.token }}
+      FLAKE: git+${{ github.server_url }}/${{ github.repository }}?ref=master&rev=${{ github.sha }}
+    steps:
+      - name: Propose it
+        run: nix run "$FLAKE#propose-update"

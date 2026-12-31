@@ -63,6 +63,14 @@
     lib.concatStrings (lib.mapAttrsToList metric (nativeVersions // containerVersions))
   );
 in {
+  # For the pull request of our weekly update.
+  system.build.versions =
+    nativeVersions
+    // containerVersions
+    // lib.optionalAttrs (!config.boot.isContainer) {
+      linux = config.boot.kernelPackages.kernel.version;
+    };
+
   # Tells lavender which versions really run here, so it can look for security holes in them.
   services.prometheus.exporters.node.extraFlags = ["--collector.textfile.directory=${metrics}"];
 }
