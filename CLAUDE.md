@@ -104,6 +104,10 @@ network. Regions, towns and routes mean something, so don't flatten them.
 
 ## Commands
 
+Their tools come from our dev shell, which direnv opens in this folder. Elsewhere, put
+`nix develop -c` in front. Add a tool to `flake.nix` instead of using `nix run nixpkgs#`, which
+ignores the version we pinned.
+
 - `just build <host>` and `just deploy <host>`, which needs a YubiKey touch
 - `just status` shows which hosts still need a deploy
 - `just observe <host> problems`, `status <unit>` or `logs <unit>` looks at a host. It can't

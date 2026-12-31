@@ -1,20 +1,22 @@
+# The tools come from our dev shell. direnv opens it here, or run `nix develop` first.
+
 default:
     @just --list
 
 build *ARGS:
-  nix run nixpkgs#nixos-rebuild -- build --flake .#{{ARGS}}
+  nixos-rebuild build --flake .#{{ARGS}}
 
 # Forward our SSH agent so a YubiKey touch can approve sudo on the host.
 # The host copies what it can from our cache, so not everything goes through this machine.
 deploy *ARGS:
-  NIX_SSHOPTS="-A" nix run nixpkgs#nixos-rebuild -- switch --flake .#{{ARGS}} --target-host {{ARGS}} --sudo --use-substitutes
+  NIX_SSHOPTS="-A" nixos-rebuild switch --flake .#{{ARGS}} --target-host {{ARGS}} --sudo --use-substitutes
 
 # Use the password instead, for hosts that don't have YubiKey sudo yet.
 deploy-password *ARGS:
-  nix run nixpkgs#nixos-rebuild -- switch --flake .#{{ARGS}} --target-host {{ARGS}} -S
+  nixos-rebuild switch --flake .#{{ARGS}} --target-host {{ARGS}} -S
 
 boot *ARGS:
-  NIX_SSHOPTS="-A" nix run nixpkgs#nixos-rebuild -- boot --flake .#{{ARGS}} --target-host {{ARGS}} --sudo
+  NIX_SSHOPTS="-A" nixos-rebuild boot --flake .#{{ARGS}} --target-host {{ARGS}} --sudo
 
 # Look at a host without a touch: version, problems, status <unit> or logs <unit>.
 observe HOST *COMMAND:
@@ -57,7 +59,7 @@ status *HOSTS:
 
 # Compare the pinned container images of a host with their newest release.
 outdated HOST="celadon":
-  #!/usr/bin/env -S nix shell --inputs-from . nixpkgs#jq nixpkgs#skopeo --command bash
+  #!/usr/bin/env bash
   set -euo pipefail
 
   images=$(nix eval --json --quiet --option warn-dirty false \
@@ -90,9 +92,9 @@ outdated HOST="celadon":
 # Never add --force-generate, it replaces the secrets we already use.
 # Generate the secrets we don't have yet, then rekey. Needs the YubiKey, in a normal terminal tab.
 secrets:
-  nix develop --command agenix generate --add-to-git
+  agenix generate --add-to-git
   git add keys
-  nix develop --command agenix rekey --add-to-git
+  agenix rekey --add-to-git
 
 # Take over the weekly update, once you've read its pull request. Then push it.
 accept-update:
@@ -117,12 +119,12 @@ tofu-token:
   ssh kanto-root '
     pveum user token remove tofu@pve lab 2>/dev/null || true
     pveum user token add tofu@pve lab --privsep 0 --output-format json
-  ' | nix run --inputs-from . nixpkgs#jq -- --raw-output \
+  ' | jq --raw-output \
     'select(."full-tokenid") | "token=\(."full-tokenid")=\(.value)"' >> "$tmp"
   grep --quiet '^token=tofu@pve!lab=.' "$tmp"
 
   rm -f tofu/secrets.age
-  nix develop --command agenix edit --input "$tmp" tofu/secrets.age
+  agenix edit --input "$tmp" tofu/secrets.age
   git add --intent-to-add tofu/secrets.age
   echo "now run: just tofu plan -var import=true -out next"
 
@@ -133,7 +135,7 @@ tofu *ARGS:
   set -euo pipefail
 
   # Its token for Proxmox, and the passphrase of its state.
-  secrets=$(nix develop --command agenix view tofu/secrets.age)
+  secrets=$(agenix view tofu/secrets.age)
   PROXMOX_VE_API_TOKEN=$(sed -n 's/^token=//p' <<< "$secrets")
   TF_VAR_state_passphrase=$(sed -n 's/^passphrase=//p' <<< "$secrets")
   [[ $PROXMOX_VE_API_TOKEN && $TF_VAR_state_passphrase ]]
@@ -141,9 +143,8 @@ tofu *ARGS:
   SSL_CERT_FILE=$PWD/keys/kanto-ca.pem # Proxmox signs its own certificate
   export PROXMOX_VE_API_TOKEN TF_VAR_state_passphrase TF_VAR_hosts SSL_CERT_FILE
 
-  tofu=$(nix build --no-link --print-out-paths .#tofu)/bin/tofu
-  "$tofu" -chdir=tofu init -upgrade >/dev/null # Nix picks the version of its plugin
-  "$tofu" -chdir=tofu {{ARGS}}
+  tofu -chdir=tofu init -upgrade >/dev/null # Nix picks the version of its plugin
+  tofu -chdir=tofu {{ARGS}}
 
 update:
   nix flake update

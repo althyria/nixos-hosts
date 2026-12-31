@@ -103,9 +103,16 @@
         overlays = [agenix-rekey.overlays.default];
       };
     in {
-      # Provides `agenix rekey` in `nix develop`.
+      # Everything our justfile needs, in the versions we pinned.
       devShells.default = pkgs.mkShell {
-        packages = [pkgs.agenix-rekey];
+        packages = [
+          pkgs.agenix-rekey
+          pkgs.jq
+          pkgs.just
+          pkgs.nixos-rebuild-ng
+          pkgs.skopeo
+          (import ./pkgs pkgs).tofu
+        ];
       };
 
       # Formats every Nix file with `nix fmt .`.
