@@ -137,7 +137,9 @@ of our own.
   `sites.nix`, and its data in the host's `backups.nix`.
 - **A host:** its address in `lab.nix`, its folder in `flake.nix`, its SSH host key next to its
   configuration, then `just secrets`. If it has a `backups.nix`, that makes its Borg key and
-  passphrase too. Copy both to the USB stick, and its repository key once it has a backup. For
+  passphrase too. Once route4 knows the key, create its repository on the new host with
+  `borgmatic repo-create --repository onsite --encryption repokey-blake2`. Copy both to the USB
+  stick, and its repository key once it has a backup. For
   Grafana's map, give it a place in `map.nix` and a Pokémon in `sprites.nix`, both in
   `hosts/common/services/monitoring/dashboards`.
 
@@ -152,4 +154,6 @@ of our own.
 - The repository is on GitHub. Secrets only go in as `.age` files.
 - Immich can't go back after its database migrates, so a rollback doesn't undo its updates. The
   build stops at a new minor version, see `immich.nix`: read the notes, make a snapshot, then bump.
+- Traefik's CrowdSec plugin is fetched when we build, see `traefik/default.nix`. Update its version
+  and hash together, as our weekly update doesn't.
 - Our Jellyfin patches must match the image, so update the image and nixpkgs together.

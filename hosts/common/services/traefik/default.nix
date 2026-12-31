@@ -1,4 +1,22 @@
-{config, ...}: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
+  # Blocks requests from IPs that CrowdSec has flagged.
+  crowdsecBouncer = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
+
+  # Traefik only finds local plugins in this folder, below where it runs.
+  plugins = pkgs.linkFarm "traefik-plugins" {
+    "plugins-local/src/${crowdsecBouncer}" = pkgs.fetchFromGitHub {
+      owner = "maxlerebourg";
+      repo = "crowdsec-bouncer-traefik-plugin";
+      tag = "v1.8.2";
+      hash = "sha256-eAfekCgUfh6titLvnrYwXi4nBuCLXyrAa2gdrixHE/E=";
+    };
+  };
+in {
   imports = [
     ./middlewares.nix
     ./routers.nix
@@ -42,13 +60,9 @@
         };
       };
 
-      experimental.plugins = {
-        # Blocks requests from IPs that CrowdSec has flagged.
-        crowdsec-bouncer = {
-          moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
-          version = "v1.8.2";
-        };
-      };
+      # Fetched when we build. If Traefik fetched it at every start, as it normally does, one failed
+      # download would close every public site.
+      experimental.localPlugins.crowdsec-bouncer.moduleName = crowdsecBouncer;
 
       entryPoints = {
         web = {
@@ -109,6 +123,7 @@
     Group = "traefik";
     LogsDirectory = "traefik";
     LogsDirectoryMode = "0755";
+    WorkingDirectory = lib.mkForce plugins;
   };
 
   # The access log grows with every request, so keep two weeks of it.
