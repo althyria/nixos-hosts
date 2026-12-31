@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Tells Prometheus how full our thin pools are. Guests share them, and all stop once one is full.
+set -euo pipefail
+
+out=/var/lib/prometheus/node-exporter/thin-pools.prom
+
+# Capture first, so a failing lvs keeps the old file instead of writing half of one.
+pools=$(lvs --noheadings --separator ' ' --select segtype=thin-pool \
+  --options vg_name,lv_name,data_percent,metadata_percent)
+
+awk 'NF == 4 {
+  labels = "vg=\"" $1 "\",pool=\"" $2 "\""
+  printf "lvm_thin_pool_used_ratio{%s,part=\"data\"} %.4f\n", labels, $3 / 100
+  printf "lvm_thin_pool_used_ratio{%s,part=\"metadata\"} %.4f\n", labels, $4 / 100
+}' <<< "$pools" > "$out.new"
+
+mv "$out.new" "$out"

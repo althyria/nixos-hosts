@@ -1,0 +1,127 @@
+- name: prepare nodes for kubernetes
+  hosts: kubernetes
+  become: true
+  vars:
+    kubernetes_version: v1.37
+  tasks:
+    - name: install what the repositories need
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - gpg
+          - python3-debian
+        state: present
+        update_cache: true
+
+    - name: add the kubernetes repository
+      ansible.builtin.deb822_repository:
+        name: kubernetes
+        uris: "https://pkgs.k8s.io/core:/stable:/{{ kubernetes_version }}/deb/"
+        suites: /
+        signed_by: "https://pkgs.k8s.io/core:/stable:/{{ kubernetes_version }}/deb/Release.key"
+      register: kubernetes_repository
+
+    # Debian's containerd is too old for this version of kubernetes.
+    - name: add docker's repository for containerd
+      ansible.builtin.deb822_repository:
+        name: docker
+        uris: https://download.docker.com/linux/debian
+        suites: "{{ ansible_facts.distribution_release }}"
+        components: stable
+        signed_by: https://download.docker.com/linux/debian/gpg
+      register: docker_repository
+
+    - name: refresh the package lists
+      ansible.builtin.apt:
+        update_cache: true
+      when: kubernetes_repository is changed or docker_repository is changed
+
+    - name: install kubernetes and containerd
+      ansible.builtin.apt:
+        name:
+          - containerd.io
+          - kubeadm
+          - kubectl
+          - kubelet
+        state: present
+
+    # Nodes are upgraded one by one, so never along with everything else.
+    - name: hold the kubernetes packages
+      ansible.builtin.dpkg_selections:
+        name: "{{ item }}"
+        selection: hold
+      loop:
+        - kubeadm
+        - kubectl
+        - kubelet
+
+    # The kubelet refuses to start with swap.
+    - name: turn swap off
+      ansible.builtin.command: swapoff --all
+      when: ansible_facts.swaptotal_mb > 0
+      changed_when: true
+
+    - name: keep swap off after a restart
+      ansible.builtin.replace:
+        path: /etc/fstab
+        regexp: '^([^#\s]\S*\s+\S+\s+swap\s.*)$'
+        replace: '# \1'
+
+    - name: load the modules for pod networking after a restart
+      ansible.builtin.copy:
+        content: |
+          overlay
+          br_netfilter
+        dest: /etc/modules-load.d/kubernetes.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: load them now
+      community.general.modprobe:
+        name: "{{ item }}"
+      loop:
+        - overlay
+        - br_netfilter
+
+    - name: let nodes forward traffic between pods
+      ansible.posix.sysctl:
+        name: "{{ item }}"
+        value: "1"
+        sysctl_file: /etc/sysctl.d/kubernetes.conf
+      loop:
+        - net.bridge.bridge-nf-call-iptables
+        - net.bridge.bridge-nf-call-ip6tables
+        - net.ipv4.ip_forward
+
+    # Docker's package ships with the part that kubernetes needs switched off.
+    - name: read containerd's default config
+      ansible.builtin.command: containerd config default
+      register: containerd_default
+      changed_when: false
+
+    - name: configure containerd to share systemd's cgroups
+      ansible.builtin.copy:
+        content: >-
+          {{ containerd_default.stdout
+          | replace('SystemdCgroup = false', 'SystemdCgroup = true') }}
+        dest: /etc/containerd/config.toml
+        owner: root
+        group: root
+        mode: '0644'
+      notify: restart containerd
+
+    - name: start both on boot
+      ansible.builtin.service:
+        name: "{{ item }}"
+        enabled: true
+      loop:
+        - containerd
+        - kubelet
+
+  handlers:
+    - name: restart containerd
+      ansible.builtin.service:
+        name: containerd
+        state: restarted

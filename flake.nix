@@ -107,6 +107,7 @@
       devShells.default = pkgs.mkShell {
         packages = [
           pkgs.agenix-rekey
+          pkgs.ansible
           pkgs.jq
           pkgs.just
           pkgs.nixos-rebuild-ng

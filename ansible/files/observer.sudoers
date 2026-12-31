@@ -1,0 +1,1 @@
+observer ALL=(root) NOPASSWD: /usr/sbin/pct list, /usr/sbin/qm list, /usr/sbin/pvesm status

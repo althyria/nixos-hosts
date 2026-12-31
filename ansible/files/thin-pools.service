@@ -1,0 +1,6 @@
+[Unit]
+Description=Tell Prometheus how full our thin pools are
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/thin-pools

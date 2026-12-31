@@ -6,7 +6,7 @@
 }: let
   sites = import ../traefik/sites.nix;
 
-  # Kanto is Proxmox, so our ansible-playbooks install its exporter.
+  # Kanto is Proxmox, so our playbook installs its exporter, see ansible/.
   hosts = lib.attrNames lab.hosts;
 
   local = port: "127.0.0.1:${toString port}";

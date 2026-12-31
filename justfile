@@ -105,6 +105,12 @@ accept-update:
   git restore --source FETCH_HEAD --staged --worktree flake.lock
   git commit --message "update our inputs" -- flake.lock
 
+# Run a playbook, such as `just ansible 03-proxmox --check --diff`. Needs the YubiKey for kanto.
+[working-directory: "ansible"]
+ansible PLAYBOOK *ARGS:
+  ansible-playbook {{PLAYBOOK}}.yaml --extra-vars "{\"lab\": $(nix eval --json --file ../lab.nix)}" \
+    {{ARGS}}
+
 # Give OpenTofu a new token, which replaces the old one. Needs the YubiKey once, for kanto.
 tofu-token:
   #!/usr/bin/env bash

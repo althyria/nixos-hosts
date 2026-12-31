@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# All the observer's key can do on Proxmox. The same idea as `observe` in nixos-hosts: it never gets
+# a shell, and can't change anything.
+set -euo pipefail
+
+read -r action unit _ <<< "${SSH_ORIGINAL_COMMAND:-}" || true
+
+# Only plain unit names, so nothing can pass as an option or a pattern.
+need_unit() {
+  [[ $unit =~ ^[A-Za-z0-9][A-Za-z0-9@._-]*$ ]] || { echo "$action needs a unit" >&2; exit 2; }
+}
+
+case "$action" in
+  version) pveversion ;;
+  problems) systemctl list-units --failed --plain --no-legend --no-pager ;;
+  status) need_unit; systemctl status --no-pager --lines=0 "$unit" ;;
+  logs) need_unit; journalctl --no-pager --lines=200 --unit="$unit" ;;
+  # Proxmox only tells root, so sudo allows exactly these commands.
+  guests) sudo /usr/sbin/pct list; sudo /usr/sbin/qm list ;;
+  disks) sudo /usr/sbin/pvesm status; df --human-readable --type=ext4 ;;
+  updates) apt list --upgradable 2>/dev/null ;;
+  *)
+    echo "use: version, problems, guests, disks, updates, status <unit> or logs <unit>" >&2
+    exit 2
+    ;;
+esac

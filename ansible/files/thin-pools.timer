@@ -1,0 +1,9 @@
+[Unit]
+Description=Tell Prometheus how full our thin pools are
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

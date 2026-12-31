@@ -53,7 +53,7 @@ kanto, Proxmox
 - **CI** on GitHub decides what may be deployed. cinnabar only builds, and the x86
   hosts copy from its cache. If it's down, they build for themselves. Its jobs can't reach our
   other hosts.
-- **Proxmox itself** is set up by `03-proxmox.yaml` in our `ansible-playbooks`. Never run
+- **Proxmox itself** is set up by `just ansible 03-proxmox`. Never run
   `01-bootstrap.yaml` on it, as that locks root out.
 - **Monitoring** covers every host in `lab.nix` and every site in `sites.nix` by itself.
 - **Logs** of every host go to lavender's Loki, which keeps them for 30 days. They hold addresses
@@ -82,6 +82,7 @@ there instead of repeating them. Statics are below `10.42.0.100`, DHCP hands out
 | `tests` | VM tests of our modules, run with `nix build .#checks.x86_64-linux.<name>` |
 | `pkgs`, `overlays` | our own packages, and changes to those in nixpkgs |
 | `lib` | `mkHost`, which builds a host from its folder |
+| `ansible` | playbooks for what NixOS doesn't manage: Proxmox, and Debian servers |
 | `tofu` | which guests exist on Proxmox, for OpenTofu. NixOS manages what's inside them |
 | `keys` | public keys: ours, and those our hosts and cache use |
 | `secrets/rekeyed` | made by `just secrets`, never edit it by hand |

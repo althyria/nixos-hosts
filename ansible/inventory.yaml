@@ -1,0 +1,50 @@
+# `just ansible` passes lab.nix as `lab`.
+kubernetes:
+  hosts:
+    kube01:
+      ansible_host: 192.168.50.231
+    kube02:
+      ansible_host: 192.168.50.232
+    kube03:
+      ansible_host: 192.168.50.233
+    kube04:
+      ansible_host: 192.168.50.234
+  vars:
+    # A new host only has root, so its first run needs `-e login=root`.
+    login: admin
+    ansible_user: "{{ login }}"
+    ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+    ansible_python_interpreter: /usr/bin/python3
+
+proxmox:
+  hosts:
+    kanto:
+      ansible_host: "{{ lab.hosts.kanto }}"
+  vars:
+    ansible_user: root
+    ansible_ssh_private_key_file: ~/.ssh/serenity_sk
+    ansible_python_interpreter: /usr/bin/python3
+    metrics_address: "{{ ansible_host }}"
+    # Our Postfix on route7. It gives our mail to the outside, so Proxmox needs no password.
+    mail_relay: "[route7.home.arpa]:25"
+    # The same key as on our NixOS hosts.
+    observer_key: "{{ lookup('file', inventory_dir ~ '/../keys/observer.pub') }}"
+    observer_from: "{{ [lab.subnets.lab, lab.subnets.wireguard, lab.subnets.house] | join(',') }}"
+    # Enough to create and change guests, but not Proxmox itself, its users or its network.
+    tofu_privileges:
+      - Datastore.AllocateSpace
+      - Datastore.AllocateTemplate
+      - Datastore.Audit
+      - SDN.Use
+      - Sys.Audit
+      - VM.Allocate
+      - VM.Audit
+      - VM.Config.CDROM
+      - VM.Config.CPU
+      - VM.Config.Cloudinit
+      - VM.Config.Disk
+      - VM.Config.HWType
+      - VM.Config.Memory
+      - VM.Config.Network
+      - VM.Config.Options
+      - VM.PowerMgmt

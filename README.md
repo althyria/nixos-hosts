@@ -84,7 +84,7 @@ The other hosts are deployed by hand, approved with the YubiKey.
 |---|---|
 | NixOS | everything inside our hosts |
 | [OpenTofu](tofu) | which guests exist, with their processors, memory and disks |
-| [Ansible](https://github.com/althyria/ansible-playbooks) | Proxmox itself |
+| [Ansible](ansible) | Proxmox itself, and servers with Debian |
 
 ## Layout
 
@@ -96,6 +96,7 @@ The other hosts are deployed by hand, approved with the YubiKey.
 | [`modules/nixos`](modules/nixos) | reusable modules, such as one for Opengist |
 | [`pkgs`](pkgs) | our own packages, such as a patched Jellyfin |
 | [`tofu`](tofu) | our guests on Proxmox |
+| [`ansible`](ansible) | playbooks for Proxmox and Debian |
 | [`lab.nix`](lab.nix) | every address, in one place |
 
 ## Usage
