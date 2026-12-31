@@ -32,6 +32,8 @@
     lavender = sprite 104 49 43 "sha256-EcddrWS08usyfdAzVZKBQezxLM/Hxq9Z3TYIesApFVI=";
     # Charmander, for the fire of the forge
     cinnabar = sprite 4 41 42 "sha256-1diYgH+2HF6t7s9xoCO1Q8x3QOcsgzvsVJHvvh7ssMI=";
+    # Kangaskhan, from the Safari Zone
+    fuchsia = sprite 115 78 61 "sha256-GaFEkwpVGfPHeZvijRQOwowLlNG+JsEB2DAXDcJkTVc=";
     # Swablu, with clouds for wings
     route1 = sprite 333 73 49 "sha256-fEir214PQtOvPO6L2IdALHrb5J8S4xS6/NaZLZPdcVc=";
     # Smeargle, who makes pictures

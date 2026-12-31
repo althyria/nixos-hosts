@@ -18,6 +18,7 @@
     vermilion = [56 68];
     dns1 = [16 70];
     cinnabar = [36 82];
+    fuchsia = [76 68];
   };
   hosts = lib.attrNames places;
 

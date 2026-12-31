@@ -21,6 +21,12 @@
     # that's down more often than GitHub, which our CI needs anyway.
     crowdsec.url = "github:althyria/nix-flake-crowdsec";
     crowdsec.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Minecraft servers with mods, and our list of mods.
+    nix-minecraft.url = "github:Infinidoge/nix-minecraft";
+    nix-minecraft.inputs.nixpkgs.follows = "nixpkgs";
+    minecraft-modpack.url = "github:althyria/minecraft-modpack";
+    minecraft-modpack.flake = false;
   };
 
   outputs = {
@@ -52,6 +58,7 @@
           # Kanto
           celadon.hostDir = ./hosts/kanto/towns/celadon;
           cinnabar.hostDir = ./hosts/kanto/towns/cinnabar;
+          fuchsia.hostDir = ./hosts/kanto/towns/fuchsia;
           lavender.hostDir = ./hosts/kanto/towns/lavender;
           saffron.hostDir = ./hosts/kanto/towns/saffron;
           vermilion.hostDir = ./hosts/kanto/towns/vermilion;

@@ -20,6 +20,7 @@ flowchart TD
       saffron["<b>saffron</b>, LXC<br/>Forgejo, Opengist"]
       lavender["<b>lavender</b>, LXC<br/>Prometheus, Loki, Grafana, Alertmanager"]
       cinnabar["<b>cinnabar</b>, VM<br/>CI runner, binary cache"]
+      fuchsia["<b>fuchsia</b>, LXC<br/>Minecraft, Factorio, Terraria"]
       route1["<b>route1</b>, LXC<br/>OpenCloud"]
       route2["<b>route2</b>, LXC<br/>Immich"]
       route3["<b>route3</b>, LXC<br/>Vaultwarden"]
@@ -32,7 +33,7 @@ flowchart TD
     dns1 -->|"SSH bots"| route5
     vermilion --> celadon & saffron & lavender & route1 & route2 & route3 & route6
     vermilion & saffron & route3 & route6 -->|mail| route7
-    vermilion & celadon & saffron & route1 & route2 & route6 -.->|backups| route4
+    vermilion & celadon & saffron & fuchsia & route1 & route2 & route6 -.->|backups| route4
   end
 ```
 

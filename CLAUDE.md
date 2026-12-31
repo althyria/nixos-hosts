@@ -23,6 +23,7 @@ kanto, Proxmox
    |-- saffron    town, LXC   Forgejo, Opengist
    |-- lavender   town, LXC   Prometheus, Loki, Grafana, Alertmanager
    |-- cinnabar   town, VM    Forgejo's runner, and the cache it fills
+   |-- fuchsia    town, LXC   Minecraft, Factorio and Terraria servers
    |-- route1     route, LXC  OpenCloud
    |-- route2     route, LXC  Immich
    |-- route3     route, LXC  Vaultwarden
@@ -41,7 +42,8 @@ kanto, Proxmox
 - **CrowdSec** on vermilion keeps every ban. A host whose own logs show attackers, for now route5,
   runs one too and reports to it, see `endlessh.nix`. Both use our fork,
   `nix-flake-crowdsec`. It lives on Codeberg, but we fetch its copy on GitHub, so push to both.
-- **MPD** and its music share are open to the house LAN only, without Traefik.
+- **MPD** and its music share are open to the house LAN only, without Traefik. So are the game
+  servers on fuchsia. Deploy it only while nobody plays.
 - **Mail** from our services goes to route7, port 25 without a login, which hands it to StartMail. It
   only sends to our own domains, and everything comes from `lab@0x3b.sh`.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
@@ -141,6 +143,9 @@ of our own.
 
 ## Careful
 
+- Minecraft's mods come from our `minecraft-modpack`, which is "All in one: Create" with small
+  changes. Change them there and push, then update that input and the hash in `minecraft.nix`
+  together. A new Forge goes in `pkgs/forge-server`, and players need the same mods. Removing a mod removes its blocks from the world.
 - Never change `system.stateVersion`.
 - Never run `agenix generate -f`. It replaces secrets in use, which locks us out of our backups
   and Authelia's database.
