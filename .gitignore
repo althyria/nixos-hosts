@@ -4,7 +4,6 @@ dns1-image
 .direnv/
 .envrc
 .mcp.json
-TODO.md
 .claude/settings.local.json
 
 # OpenTofu keeps what it knows here, encrypted.

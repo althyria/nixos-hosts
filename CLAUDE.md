@@ -1,7 +1,9 @@
 # nixos-hosts
 
 NixOS configuration for our home lab: Proxmox guests and a Raspberry Pi.
-Open work is in `TODO.md`, which stays out of git. Keep it to things still to do.
+Open work is in the issues of our private repository `serenity/lab` on Forgejo. This one is public,
+so nothing about weak spots goes in its issues or commits. Mention an issue as `serenity/lab#12`,
+and close it once it runs.
 
 ## Network
 
