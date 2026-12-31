@@ -6,7 +6,9 @@ rec {
     gateway = "192.168.50.1"; # The Asus
   };
 
-  wifiSsid = "ASUS_78"; # iwd names the credential file after the SSID
+  # iwd names a network's credential file after it. It prefers 5 GHz, as 2.4 GHz only manages about
+  # 50 Mbit/s, and falls back to the other if that's gone. Both have the same password.
+  wifiSsids = ["ASUS_78_5G" "ASUS_78"];
 
   # WireGuard: the Pi is .1, each peer gets one fixed address. A peer's ip is
   # both the only source we accept from it and the only route we send to it.

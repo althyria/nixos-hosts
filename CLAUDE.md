@@ -13,7 +13,7 @@ internet
 Asus router, 192.168.50.1 ---- house LAN, 192.168.50.0/24
    |  forwards 80 and 443 to dns1
    |
-   |  WiFi (wlan0, 192.168.50.2)
+   |  WiFi (wlan0, 192.168.50.2), 5 GHz
 dns1, Raspberry Pi 4 --------- WireGuard (wg0), 10.161.158.0/24, no peers yet
    |  wired (eth0, 10.42.0.1)
    |
@@ -41,7 +41,7 @@ kanto, Proxmox
 - **Peer traffic** for qBittorrent, port 32372, goes from dns1 straight to celadon.
 - **SSH from the internet** only reaches the tarpit on route5: the Asus sends port 22 to 2222 on
   dns1. Never forward 22 to 22, as that's our real SSH.
-- **Downloads** into the lab are held at 40 Mbit/s on dns1, below what its WiFi manages, and
+- **Downloads** into the lab are held at 65 Mbit/s on dns1, below what its WiFi manages, and
   torrents go last. Otherwise they make Jellyfin stutter. See `shaping.nix`.
 - **CrowdSec** on vermilion keeps every ban. A host whose own logs show attackers, for now route5,
   runs one too and reports to it, see `endlessh.nix`. Both use our fork,

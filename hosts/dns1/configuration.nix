@@ -5,7 +5,7 @@
   modulesPath,
   ...
 }: let
-  inherit (import ./vars.nix) house wifiSsid;
+  inherit (import ./vars.nix) house wifiSsids;
 in {
   imports = [
     # Services
@@ -50,7 +50,10 @@ in {
   networking.wireless.iwd = {
     enable = true;
     settings = {
-      General.EnableNetworkConfiguration = false; # networkd owns addressing
+      General = {
+        EnableNetworkConfiguration = false; # networkd owns addressing
+        Country = "AU"; # Without it, the Pi may not use every 5 GHz channel
+      };
       Settings.AutoConnect = true;
     };
   };
@@ -70,9 +73,11 @@ in {
     network.enable = true;
 
     # iwd only reads credentials from its state dir, so copy the secret in on start.
-    services.iwd.preStart = ''
-      install -Dm600 ${config.age.secrets.wifi-psk.path} /var/lib/iwd/${wifiSsid}.psk
-    '';
+    services.iwd.preStart =
+      lib.concatMapStrings (ssid: ''
+        install -Dm600 ${config.age.secrets.wifi-psk.path} /var/lib/iwd/${ssid}.psk
+      '')
+      wifiSsids;
 
     network.networks = {
       # Uplink to the house LAN, the only route out.
