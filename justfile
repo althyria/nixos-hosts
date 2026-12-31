@@ -103,6 +103,48 @@ accept-update:
   git restore --source FETCH_HEAD --staged --worktree flake.lock
   git commit --message "update our inputs" -- flake.lock
 
+# Give OpenTofu a new token, which replaces the old one. Needs the YubiKey once, for kanto.
+tofu-token:
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  tmp=$(mktemp --tmpdir="$XDG_RUNTIME_DIR")
+  trap 'rm -f "$tmp"' EXIT
+
+  # The state only opens with its own passphrase, so that one goes too.
+  rm -f tofu/terraform.tfstate*
+  echo "passphrase=$(openssl rand -hex 32)" > "$tmp"
+  ssh kanto-root '
+    pveum user token remove tofu@pve lab 2>/dev/null || true
+    pveum user token add tofu@pve lab --privsep 0 --output-format json
+  ' | nix run --inputs-from . nixpkgs#jq -- --raw-output \
+    'select(."full-tokenid") | "token=\(."full-tokenid")=\(.value)"' >> "$tmp"
+  grep --quiet '^token=tofu@pve!lab=.' "$tmp"
+
+  rm -f tofu/secrets.age
+  nix develop --command agenix edit --input "$tmp" tofu/secrets.age
+  git add --intent-to-add tofu/secrets.age
+  echo "now run: just tofu plan -var import=true -out next"
+
+# First `just tofu plan -out next`, and once you've read it, `just tofu apply next`.
+# Create or change our guests on Proxmox. Needs the YubiKey, in a normal terminal tab.
+tofu *ARGS:
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  # Its token for Proxmox, and the passphrase of its state.
+  secrets=$(nix develop --command agenix view tofu/secrets.age)
+  PROXMOX_VE_API_TOKEN=$(sed -n 's/^token=//p' <<< "$secrets")
+  TF_VAR_state_passphrase=$(sed -n 's/^passphrase=//p' <<< "$secrets")
+  [[ $PROXMOX_VE_API_TOKEN && $TF_VAR_state_passphrase ]]
+  TF_VAR_hosts=$(nix eval --json --file lab.nix hosts)
+  SSL_CERT_FILE=$PWD/keys/kanto-ca.pem # Proxmox signs its own certificate
+  export PROXMOX_VE_API_TOKEN TF_VAR_state_passphrase TF_VAR_hosts SSL_CERT_FILE
+
+  tofu=$(nix build --no-link --print-out-paths .#tofu)/bin/tofu
+  "$tofu" -chdir=tofu init -upgrade >/dev/null # Nix picks the version of its plugin
+  "$tofu" -chdir=tofu {{ARGS}}
+
 update:
   nix flake update
 

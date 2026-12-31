@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/althyria/nixos-hosts/actions/workflows/ci.yml/badge.svg)](https://github.com/althyria/nixos-hosts/actions/workflows/ci.yml)
 
-My home lab as code: eleven NixOS machines in one flake, ten on Proxmox and one Raspberry Pi.
+My home lab as code: fourteen NixOS machines in one flake, with thirteen on Proxmox and a Raspberry
+Pi in front.
 Network, firewall, single sign-on, secrets and services are all in this repository.
 
 ## Architecture
@@ -68,7 +69,22 @@ Every push to `master` and every pull request:
 5. tests our deploy module in a VM
 
 The list of hosts comes from the flake, so a new one is built without touching the workflow. CI
-has no keys to the lab. Deploying is a separate step, approved with the YubiKey.
+has no keys to the lab.
+
+## Deploying
+
+Most containers deploy themselves. Every few minutes they look for a new commit, and only take it if
+it's signed by us and passed CI. Then they check their own health, and roll back if something broke.
+That's [a module of its own](modules/nixos/pull-deploy.nix), [tested in a VM](tests/pull-deploy.nix).
+The other hosts are deployed by hand, approved with the YubiKey.
+
+## Who manages what
+
+| Tool | Manages |
+|---|---|
+| NixOS | everything inside our hosts |
+| [OpenTofu](tofu) | which guests exist, with their processors, memory and disks |
+| [Ansible](https://github.com/althyria/ansible-playbooks) | Proxmox itself |
 
 ## Layout
 
@@ -79,6 +95,7 @@ has no keys to the lab. Deploying is a separate step, approved with the YubiKey.
 | [`hosts/common`](hosts/common) | settings and services that hosts import |
 | [`modules/nixos`](modules/nixos) | reusable modules, such as one for Opengist |
 | [`pkgs`](pkgs) | our own packages, such as a patched Jellyfin |
+| [`tofu`](tofu) | our guests on Proxmox |
 | [`lab.nix`](lab.nix) | every address, in one place |
 
 ## Usage
@@ -92,8 +109,6 @@ just observe <host> problems  # look at a host without being able to change it
 
 ## Roadmap
 
-- [ ] Onsite backups next to the offsite ones, with tested restores. Backups are paused until then
-- [ ] Monitoring with Prometheus and Grafana, and alerts through ntfy
 - [ ] A dashboard of every service, generated from `sites.nix`
-- [ ] Hosts that pull and apply what passed CI, and roll back when it fails
-- [ ] A CI runner and binary cache in the lab
+- [ ] Offsite backups next to the onsite ones
+- [ ] A second Proxmox node, as the next region

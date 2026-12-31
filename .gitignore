@@ -6,3 +6,8 @@ dns1-image
 .mcp.json
 TODO.md
 .claude/settings.local.json
+
+# OpenTofu keeps what it knows here, encrypted.
+/tofu/.terraform*
+/tofu/*.tfstate*
+/tofu/next

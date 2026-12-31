@@ -6,8 +6,8 @@
 }: let
   sites = import ../traefik/sites.nix;
 
-  # Kanto is Proxmox, so it doesn't run our exporter.
-  hosts = lib.attrNames (removeAttrs lab.hosts ["kanto"]);
+  # Kanto is Proxmox, so our ansible-playbooks install its exporter.
+  hosts = lib.attrNames lab.hosts;
 
   local = port: "127.0.0.1:${toString port}";
   blackbox = config.services.prometheus.exporters.blackbox;

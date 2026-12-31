@@ -20,6 +20,8 @@
   };
 
   sprites = {
+    # Lapras, who carries everyone else
+    kanto = sprite 131 68 72 "sha256-ev7d+HpXjiZVWld0P9yV/sDnDK4VyuRqXHXvfZ74vt4=";
     # Pikachu, as the network is its element
     dns1 = sprite 25 50 46 "sha256-DdyUxvjNQy4/2JcrTsoqe3L7+vEwwZcHJgif62/brMA=";
     # Growlithe, a guard dog

@@ -55,6 +55,15 @@
         node_filesystem_avail_bytes{fstype=~"ext4|vfat", mountpoint!="/nix/store"}
           / node_filesystem_size_bytes < 0.1
       '')
+    # Our guests' disks can promise more than kanto has. Once it's full, they all stop.
+    (alert "Shared disk space is nearly full" "15m"
+      "{{ $labels.instance }} has used {{ $value | humanizePercentage }} of its {{ $labels.part }}"
+      ''
+        lvm_thin_pool_used_ratio > 0.8
+      '')
+    (alert "Disk is failing" "0m" "{{ $labels.instance }}:{{ $labels.disk }} says so itself" ''
+      smartmon_device_smart_healthy == 0
+    '')
     # A disk can hold only so many files, and Nix has a lot of tiny ones.
     (alert "Disk is running out of files" "15m"
       "{{ $labels.instance }}:{{ $labels.mountpoint }} has {{ $value | humanizePercentage }} left"

@@ -51,6 +51,8 @@ kanto, Proxmox
 - **CI** on GitHub decides what may be deployed. cinnabar only builds, and the x86
   hosts copy from its cache. If it's down, they build for themselves. Its jobs can't reach our
   other hosts.
+- **Proxmox itself** is set up by `03-proxmox.yaml` in our `ansible-playbooks`. Never run
+  `01-bootstrap.yaml` on it, as that locks root out.
 - **Monitoring** covers every host in `lab.nix` and every site in `sites.nix` by itself.
 - **Logs** of every host go to lavender's Loki, which keeps them for 30 days. They hold addresses
   and names, so only `grafana-admins` can open Grafana.
@@ -78,6 +80,7 @@ there instead of repeating them. Statics are below `10.42.0.100`, DHCP hands out
 | `tests` | VM tests of our modules, run with `nix build .#checks.x86_64-linux.<name>` |
 | `pkgs`, `overlays` | our own packages, and changes to those in nixpkgs |
 | `lib` | `mkHost`, which builds a host from its folder |
+| `tofu` | which guests exist on Proxmox, for OpenTofu. NixOS manages what's inside them |
 | `keys` | public keys: ours, and those our hosts and cache use |
 | `secrets/rekeyed` | made by `just secrets`, never edit it by hand |
 | `.github`, `.forgejo` | GitHub's checks, and the builds on cinnabar |
@@ -135,6 +138,12 @@ of our own.
 
 - **A service:** its file in `hosts/common/services`, an import on the host, a site in
   `sites.nix`, and its data in the host's `backups.nix`.
+- **A guest on Proxmox:** a line in `tofu/containers.tf` or `tofu/vms.tf`, and its address in
+  `lab.nix`. Then `just tofu plan -out next`, and only `just tofu apply next` once someone read it.
+  `just tofu-token` makes its login again, and after that or without its state, which is only on
+  this PC, add `-var import=true` to the plan.
+  Never apply a plan that destroys or replaces something. It can't change celadon's passed-through
+  disk and graphics card or route4's backup disk, as only root may.
 - **A host:** its address in `lab.nix`, its folder in `flake.nix`, its SSH host key next to its
   configuration, then `just secrets`. If it has a `backups.nix`, that makes its Borg key and
   passphrase too. Once route4 knows the key, create its repository on the new host with

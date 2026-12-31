@@ -8,4 +8,7 @@ pkgs: {
 
   # Our weekly update, run by .forgejo/workflows/update.yml.
   propose-update = pkgs.callPackage ./propose-update {};
+
+  # OpenTofu with the plugin for Proxmox, used by `just tofu`.
+  tofu = pkgs.opentofu.withPlugins (plugins: [plugins.bpg_proxmox]);
 }
