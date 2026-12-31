@@ -5,7 +5,7 @@
     <path d="M372 444H492V564H372z"/>
   </g>
   <g fill="none" stroke="#5a524c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M192 420V120H456V84H672V408M480 276H912V408H672"/>
+    <path d="M192 420V120H456V84H672V408M480 276H912V408H672M672 342H792M576 276V342"/>
     <path stroke-width="4" stroke-dasharray="1 14" d="M192 420V492H432M672 408V492H432"/>
   </g>
 </svg>

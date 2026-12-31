@@ -27,7 +27,9 @@ kanto, Proxmox
    |-- route2     route, LXC  Immich
    |-- route3     route, LXC  Vaultwarden
    |-- route4     route, LXC  Borg, our onsite backups
-   `-- route5     route, LXC  endlessh, a tarpit for SSH bots
+   |-- route5     route, LXC  endlessh, a tarpit for SSH bots
+   |-- route6     route, LXC  Mealie, our recipes
+   `-- route7     route, LXC  Postfix, sends mail from our services
 ```
 
 - **dns1** is the lab's gateway, DNS (Pi-hole, then Unbound) and DHCP. Its WiFi is the lab's
@@ -40,6 +42,8 @@ kanto, Proxmox
   runs one too and reports to it, see `endlessh.nix`. Both use our fork,
   `nix-flake-crowdsec`. It lives on Codeberg, but we fetch its copy on GitHub, so push to both.
 - **MPD** and its music share are open to the house LAN only, without Traefik.
+- **Mail** from our services goes to route7, port 25 without a login, which hands it to StartMail. It
+  only sends to our own domains, and everything comes from `lab@0x3b.sh`.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
   restore its newest one from route4.
 - **CI** on GitHub decides what may be deployed. cinnabar only builds, and the x86

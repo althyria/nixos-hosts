@@ -7,6 +7,11 @@
       DOMAIN = "https://vault.0x3b.sh";
       ROCKET_ADDRESS = "0.0.0.0";
       ROCKET_PORT = 8222;
+      SMTP_HOST = "route7.home.arpa";
+      SMTP_PORT = 25;
+      SMTP_SECURITY = "off";
+      SMTP_FROM = "lab@0x3b.sh";
+      SMTP_FROM_NAME = "Vaultwarden";
       SIGNUPS_ALLOWED = false;
       INVITATIONS_ALLOWED = false;
       SSO_ENABLED = true;

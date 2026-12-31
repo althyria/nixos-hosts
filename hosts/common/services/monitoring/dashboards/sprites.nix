@@ -42,6 +42,10 @@
     route4 = sprite 143 74 75 "sha256-5oM0B0XbF7FaXF0YRNCTDoEDhE3fGUvMUXp1ttTyOZE=";
     # Slowpoke, as slow as our tarpit
     route5 = sprite 79 65 54 "sha256-llItBtM/IpFOLSzeGgLo70hgN36SQd+kqicHJPN4tRg=";
+    # Farfetch'd, who brings its own leek
+    route6 = sprite 83 45 49 "sha256-AteJD/dQTzZ/FErLaYk/TqIl+ELetwB28lL7VMJAfr4=";
+    # Delibird, who delivers the mail
+    route7 = sprite 225 49 52 "sha256-Xvs/D8bIw7jKK4ei89Caga1kpvrzgGr+dJlPpugrDcU=";
   };
 
   square = 76;

@@ -47,7 +47,14 @@
       ];
 
       storage.local.path = "/var/lib/authelia-main/db.sqlite3";
-      notifier.filesystem.filename = "/var/lib/authelia-main/notifications.txt";
+      notifier = {
+        disable_startup_check = true; # Logging in has to work without mail too
+        smtp = {
+          address = "smtp://route7.home.arpa:25";
+          sender = "Authelia <lab@0x3b.sh>";
+          disable_require_tls = true; # It's only inside the lab
+        };
+      };
 
       identity_providers.oidc = {
         cors = {
@@ -148,6 +155,21 @@
             require_pkce = true;
             pkce_challenge_method = "S256";
             redirect_uris = ["https://grafana.althyria.dev/login/generic_oauth"];
+            scopes = ["openid" "profile" "email" "groups"];
+            response_types = ["code"];
+            grant_types = ["authorization_code"];
+            token_endpoint_auth_method = "client_secret_basic";
+          }
+
+          {
+            client_id = "mealie";
+            client_name = "Mealie";
+            client_secret = "$pbkdf2-sha512$310000$LDAByz3vXnS9b4SZlFL7jw$AS9/nzBsoNG1kTwoajvemtYHucVpdx.3Bhrx88MyLdYv/3cCiJincZU7BZ5IUq8yJvemeski0RjFPR/d9FAgcg";
+            public = false;
+            authorization_policy = "two_factor";
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            redirect_uris = ["https://mealie.althyria.dev/login"];
             scopes = ["openid" "profile" "email" "groups"];
             response_types = ["code"];
             grant_types = ["authorization_code"];

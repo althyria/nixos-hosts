@@ -25,11 +25,14 @@ flowchart TD
       route3["<b>route3</b>, LXC<br/>Vaultwarden"]
       route4["<b>route4</b>, LXC<br/>Borg backups"]
       route5["<b>route5</b>, LXC<br/>SSH tarpit"]
+      route6["<b>route6</b>, LXC<br/>Mealie"]
+      route7["<b>route7</b>, LXC<br/>Mail relay"]
     end
     dns1 --> vermilion
     dns1 -->|"SSH bots"| route5
-    vermilion --> celadon & saffron & lavender & route1 & route2 & route3
-    vermilion & celadon & saffron & route1 & route2 -.->|backups| route4
+    vermilion --> celadon & saffron & lavender & route1 & route2 & route3 & route6
+    vermilion & saffron & route3 & route6 -->|mail| route7
+    vermilion & celadon & saffron & route1 & route2 & route6 -.->|backups| route4
   end
 ```
 

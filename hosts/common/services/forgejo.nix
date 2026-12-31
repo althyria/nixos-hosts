@@ -24,6 +24,13 @@
         ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
         ENABLE_BASIC_AUTHENTICATION = false;
       };
+      mailer = {
+        ENABLED = true;
+        PROTOCOL = "smtp";
+        SMTP_ADDR = "route7.home.arpa";
+        SMTP_PORT = 25;
+        FROM = "Forgejo <lab@0x3b.sh>";
+      };
       log.LEVEL = "Info";
     };
   };

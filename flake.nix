@@ -60,6 +60,8 @@
           route3.hostDir = ./hosts/kanto/routes/route3;
           route4.hostDir = ./hosts/kanto/routes/route4;
           route5.hostDir = ./hosts/kanto/routes/route5;
+          route6.hostDir = ./hosts/kanto/routes/route6;
+          route7.hostDir = ./hosts/kanto/routes/route7;
         }
         // {
           # Flash this one first, see hosts/dns1/bootstrap.nix.

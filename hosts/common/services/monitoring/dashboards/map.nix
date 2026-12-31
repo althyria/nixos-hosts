@@ -9,6 +9,8 @@
     route3 = [30 20];
     route4 = [46 14];
     route5 = [56 28];
+    route6 = [66 57];
+    route7 = [48 57];
     route1 = [16 45];
     celadon = [40 46];
     saffron = [56 46];

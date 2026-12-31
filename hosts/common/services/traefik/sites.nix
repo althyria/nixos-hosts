@@ -66,6 +66,11 @@
   };
 
   # Personal
+  mealie = {
+    domain = "mealie.althyria.dev";
+    url = "http://route6.home.arpa:9000";
+    middleware = "lan-only";
+  };
   grafana = {
     domain = "grafana.althyria.dev";
     url = "http://lavender.home.arpa:3000";

@@ -18,6 +18,7 @@
     jellyfin = "jellyfin/jellyfin";
     lidarr = "Lidarr/Lidarr";
     loki = "grafana/loki";
+    mealie = "mealie-recipes/mealie";
     navidrome = "navidrome/navidrome";
     opencloud = "opencloud-eu/opencloud";
     opengist = "thomiceli/opengist";
@@ -34,7 +35,7 @@
   };
 
   native = {
-    inherit (services) crowdsec grafana immich loki opencloud opengist prometheus;
+    inherit (services) crowdsec grafana immich loki mealie opencloud opengist prometheus;
     inherit (services) traefik unbound vaultwarden;
     inherit (services.prometheus) alertmanager;
     authelia = services.authelia.instances.main or {enable = false;};
