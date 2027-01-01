@@ -55,8 +55,8 @@ kanto, Proxmox
   `nix-flake-crowdsec`. It lives on Codeberg, but we fetch its copy on GitHub, so push to both.
 - **MPD** and its music share are open to the house LAN only, without Traefik.
 - **Games** on fuchsia are open to the house LAN only too, at `minecraft`, `factorio` and
-  `terraria.althyria.dev`. Traefik passes them on, see `traefik/games.nix`. Deploy fuchsia and
-  vermilion only while nobody plays.
+  `terraria.althyria.dev`. Traefik passes them on, see `traefik/games.nix`. Deploy fuchsia only
+  while nobody plays. vermilion deploys itself, and waits for that.
 - **Mail** from our services goes to route7, port 25 without a login, which hands it to StartMail. It
   only sends to our own domains, and everything comes from `admin@althyria.dev`.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
@@ -150,13 +150,13 @@ A refactor shouldn't change what we run. Compare every host before and after:
 
 ## Deploying by itself
 
-Hosts that import `hosts/common/optional/pull-deploy.nix`, for now every route, lavender and
-saffron, deploy `master` from GitHub within about 5 minutes, once the newest commit is signed and
-passed CI. They roll back if they aren't healthy afterwards. **So pushing to `master` deploys to
-them.**
-`just deploy` still works, and lasts until the next push that changes the host.
-They ask lavender whether CI passed, as GitHub only answers our house 60 times an hour, and GitHub
-itself when lavender is down. Every host checks the signature on its own. See `ci-cache.nix`.
+Hosts that import `hosts/common/optional/pull-deploy.nix`, for now every route, lavender, saffron
+and vermilion, deploy `master` from GitHub within about 5 minutes, once the newest commit is signed
+and passed CI. They roll back if they aren't healthy afterwards. **So pushing to `master` deploys to
+them.** `just deploy` still works, and lasts until the next push that changes the host. vermilion
+waits while someone plays on fuchsia, as that goes through Traefik. They ask lavender whether CI
+passed, as GitHub only answers our house 60 times an hour, and GitHub itself when lavender is down.
+Every host checks the signature on its own. See `ci-cache.nix`.
 
 ## Weekly updates
 

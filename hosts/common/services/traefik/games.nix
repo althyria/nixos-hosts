@@ -1,6 +1,7 @@
 {
   lib,
   lab,
+  pkgs,
   ...
 }: let
   # Our game servers. Every name of ours leads to Traefik, so it passes them on.
@@ -54,6 +55,11 @@ in {
       udp = passOn "udp" {};
     };
   };
+
+  # A deploy can restart Traefik, which disconnects everyone. We only talk to fuchsia for a player.
+  services.pull-deploy.waitWhile = let
+    connections = "${pkgs.iproute2}/bin/ss -H --tcp --udp --numeric state established";
+  in "[[ -n $(${connections} dst ${lab.hosts.fuchsia}) ]]";
 
   # Only for us at home.
   networking.firewall.extraCommands = lib.concatMapStrings (game: ''

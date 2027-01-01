@@ -64,6 +64,7 @@ in
         apiUrls = ["http://127.0.0.1:8001" "http://127.0.0.1:8000"];
         healthUrls = ["http://127.0.0.1:8080"];
         waitFor = ["backup.service"];
+        waitWhile = "test -e /srv/in-use";
         signingKeys = [(lib.fileContents "${keys}/trusted.pub")];
       };
 
@@ -224,6 +225,12 @@ in
           pull("backup.service is running")
           runs("better")
           machine.wait_until_succeeds("systemctl show -P ActiveState backup | grep inactive")
+
+      with subtest("waits while someone uses the machine"):
+          machine.succeed("touch /srv/in-use")
+          pull("someone uses this host")
+          runs("better")
+          machine.succeed("rm /srv/in-use")
 
       with subtest("a backup waits for a deploy"):
           machine.succeed("systemctl start --no-block pull-deploy")

@@ -1,7 +1,7 @@
 # Every town and route that is a container. Memory and swap are in MB, disks in GB.
 locals {
   containers = {
-    vermilion = { id = 101, cores = 2, memory = 1024, swap = 1024, disk = 16 }
+    vermilion = { id = 101, cores = 2, memory = 2048, swap = 1024, disk = 16 }
     saffron   = { id = 102, cores = 4, memory = 2048, swap = 1024, disk = 32 }
     route1    = { id = 103, cores = 2, memory = 2048, swap = 2048, disk = 64 }
     route2    = { id = 104, cores = 4, memory = 2048, swap = 2048, disk = 64 }

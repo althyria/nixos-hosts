@@ -34,6 +34,7 @@
       busy_units=(${lib.escapeShellArgs cfg.waitFor})
       allowed_signers=${allowedSigners}
       health_urls=(${lib.escapeShellArgs cfg.healthUrls})
+      in_use() { ${cfg.waitWhile}; }
 
       ${builtins.readFile ./pull-deploy.sh}
     '';
@@ -84,6 +85,13 @@ in {
       default = [];
       example = ["borgmatic.service"];
       description = "Units that must not run during a deploy, such as backups.";
+    };
+
+    waitWhile = mkOption {
+      type = types.singleLineStr;
+      default = "false";
+      example = "systemctl is-active --quiet game.service";
+      description = "Command that succeeds while someone uses this host, so a deploy waits.";
     };
 
     healthUrls = mkOption {

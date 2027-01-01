@@ -142,6 +142,11 @@ if [[ $system == "$previous" ]]; then
   exit 0
 fi
 
+if in_use; then
+  echo "someone uses this host, trying $commit again later"
+  exit 0
+fi
+
 echo "deploying $commit"
 failed_before=$(failed_units)
 
