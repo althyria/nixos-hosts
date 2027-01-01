@@ -76,10 +76,15 @@ jobs:
           nix build --no-link --print-build-logs \
             ".#nixosConfigurations.$HOST.config.system.build.toplevel"
 
-  # Runs our modules in a VM, as a broken pull-deploy could break every host that uses it.
+  # Runs these in VMs, as a broken pull-deploy could break every host that uses it, and a broken
+  # dns1 takes the whole lab offline.
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [pull-deploy, dns1-network]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,5 +92,7 @@ jobs:
 
       - uses: ./.github/actions/setup-nix
 
-      - name: Test pull-deploy
-        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.pull-deploy
+      - name: Test ${{ matrix.test }}
+        env:
+          TEST: ${{ matrix.test }}
+        run: nix build --no-link --print-build-logs ".#checks.x86_64-linux.$TEST"

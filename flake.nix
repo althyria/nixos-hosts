@@ -92,9 +92,15 @@
       overlays = import ./overlays;
 
       # Tests in a VM, run with `nix build .#checks.x86_64-linux.pull-deploy`.
-      checks.x86_64-linux.pull-deploy = import ./tests/pull-deploy.nix {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        module = self.nixosModules.pull-deploy;
+      checks.x86_64-linux = {
+        pull-deploy = import ./tests/pull-deploy.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          module = self.nixosModules.pull-deploy;
+        };
+        dns1-network = import ./tests/dns1-network.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit lab;
+        };
       };
     }
     // flake-utils.lib.eachDefaultSystem (system: let

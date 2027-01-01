@@ -13,9 +13,9 @@ internet
 Asus router, 192.168.50.1 ---- house LAN, 192.168.50.0/24
    |  forwards 80 and 443 to dns1
    |
-   |  WiFi (wlan0, 192.168.50.2), 5 GHz
+   |  cable (house, 192.168.50.2)
 dns1, Raspberry Pi 4 --------- WireGuard (wg0), 10.161.158.0/24, no peers yet
-   |  wired (eth0, 10.42.0.1)
+   |  the same cable (lab, 10.42.0.1)
    |
 lab LAN, 10.42.0.0/24
    |
@@ -35,14 +35,17 @@ kanto, Proxmox
    `-- route7     route, LXC  Postfix, sends mail from our services
 ```
 
-- **dns1** is the lab's gateway, DNS (Pi-hole, then Unbound) and DHCP. Its WiFi is the lab's
-  only way out, so if it breaks, every other host loses internet and names. Deploy it last.
+- **dns1** is the lab's gateway and DNS (Pi-hole, then Unbound). Its cable is the lab's only way
+  out, so if it breaks, every other host loses internet and names. Deploy it last.
+- **The switch** carries both the house and the lab, as it can't do VLANs and the Pi has one port.
+  `hosts/dns1/network.nix` keeps them apart, and `checks.x86_64-linux.dns1-network` tests that.
 - **Web traffic** goes to Traefik on vermilion, which passes it on to `<host>.home.arpa`.
 - **Peer traffic** for qBittorrent, port 32372, goes from dns1 straight to celadon.
 - **SSH from the internet** only reaches the tarpit on route5: the Asus sends port 22 to 2222 on
   dns1. Never forward 22 to 22, as that's our real SSH.
-- **Downloads** into the lab are held at 65 Mbit/s on dns1, below what its WiFi manages, and
-  torrents go last. Otherwise they make Jellyfin stutter. See `shaping.nix`.
+- **The lab's internet** is capped on dns1 for all hosts together, at 200 Mbit/s down and 25 up.
+  That leaves more than half to the house, and torrents go last. Otherwise they make Jellyfin
+  stutter and slow down the house. Uploads to the house itself aren't capped. See `shaping.nix`.
 - **CrowdSec** on vermilion keeps every ban. A host whose own logs show attackers, for now route5,
   runs one too and reports to it, see `endlessh.nix`. Both use our fork,
   `nix-flake-crowdsec`. It lives on Codeberg, but we fetch its copy on GitHub, so push to both.
@@ -68,7 +71,8 @@ kanto, Proxmox
 - **DNS** from the lab is forced through Pi-hole, except for Traefik's certificate checks.
 
 Addresses live in `lab.nix`, and those on the house side in `hosts/dns1/vars.nix`. Use them from
-there instead of repeating them. Statics are below `10.42.0.100`, DHCP hands out `.100` to `.200`.
+there instead of repeating them. Every lab device sets its own address, as only the Asus runs DHCP.
+It gives new ones an address of the house. IPv6 stays off on the Asus, as dns1 only does IPv4.
 
 ## Layout
 

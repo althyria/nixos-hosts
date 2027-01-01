@@ -1,15 +1,32 @@
 {lab, ...}: {
-  # Our WiFi manages about 90 Mbit/s on 5 GHz, and sometimes 74. A download that fills it makes
-  # everything else wait in the Asus, and Jellyfin stutters. So we stay below that. The queue is
-  # then here, where CAKE shares it fairly and lets the rest go first. Downloads lose some speed.
-  #
-  # Everything that leaves eth0 came in over WiFi, except for the little that dns1 sends itself.
-  systemd.network.networks."20-lan".cakeConfig = {
-    Bandwidth = "65M";
-    PriorityQueueingPreset = "diffserv4"; # Knows a class for what may wait
+  # A full internet connection makes everything wait at our provider, and Jellyfin stutters. So the
+  # whole lab together gets less than half of what it manages, about 420 Mbit/s down and 59 up, and
+  # the house has the rest. The queues are then here, where CAKE shares them fairly and torrents go
+  # last.
+  systemd.network.networks = {
+    # Downloads. What leaves this port came from outside, except for the little dns1 sends itself.
+    "20-lab".cakeConfig = {
+      Bandwidth = "200M";
+      PriorityQueueingPreset = "diffserv4"; # Knows a class for what may wait
+    };
+
+    # Uploads. This port also sends Jellyfin to our TV, so only what goes to the internet counts.
+    # The firewall below puts that in class 1:10, and the rest passes freely.
+    "20-house" = {
+      hierarchyTokenBucketConfig.Handle = "1";
+      hierarchyTokenBucketClassConfig = {
+        ClassId = "1:10";
+        Rate = "1G"; # CAKE sets the real limit
+      };
+      cakeConfig = {
+        Parent = "1:10";
+        Bandwidth = "25M";
+        PriorityQueueingPreset = "diffserv4";
+      };
+    };
   };
 
-  # Torrents may wait. They still get all of it while nobody else needs it. Peers either connect to
+  # Torrents may wait. They still get everything while nobody else needs it. Peers either connect to
   # our port, or qBittorrent connects to theirs, which can be any. Everything else that celadon
   # fetches comes from web servers or DNS, so we take the rest for torrents.
   networking.nftables.tables.lab-shaping = {
@@ -17,10 +34,20 @@
     content = ''
       chain forward {
         type filter hook forward priority mangle; policy accept;
-        iifname != "wlan0" accept
-        ip daddr != ${lab.hosts.celadon} accept
+        iifname "house" ip daddr ${lab.hosts.celadon} jump download
+        oifname "house" ip daddr != ${lab.subnets.house} jump upload
+      }
+
+      chain download {
         meta l4proto { tcp, udp } th dport 32372 ip dscp set cs1
         ct direction reply meta l4proto { tcp, udp } th sport != { 53, 80, 443 } ip dscp set cs1
+      }
+
+      chain upload {
+        meta priority set 1:10
+        ip saddr != ${lab.hosts.celadon} return
+        meta l4proto { tcp, udp } th sport 32372 ip dscp set cs1
+        ct direction original meta l4proto { tcp, udp } th dport != { 53, 80, 443 } ip dscp set cs1
       }
     '';
   };

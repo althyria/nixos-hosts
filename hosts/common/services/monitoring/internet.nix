@@ -2,7 +2,7 @@
   inherit (import ../../../dns1/vars.nix) house;
   blackbox = config.services.prometheus.exporters.blackbox;
 in {
-  # Pings the house router and the internet through dns1. If both fail it's dns1 or its WiFi, and if
+  # Pings the house router and the internet through dns1. If both fail it's dns1 or its cable, and if
   # only the internet does, it's our provider.
   services.prometheus.scrapeConfigs = [
     {

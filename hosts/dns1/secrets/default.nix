@@ -3,8 +3,6 @@
 in {
   age.secrets =
     {
-      # iwd credential file contents: "[Security]\nPassphrase=<wifi password>"
-      wifi-psk.rekeyFile = ./wifi-psk.age;
       wg-private = {
         rekeyFile = ./wg-private.age;
         generator.script = {pkgs, ...}: "${pkgs.wireguard-tools}/bin/wg genkey";

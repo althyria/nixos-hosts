@@ -3,7 +3,7 @@
   lab,
   ...
 }: {
-  # Pi-hole: ad blocking DNS and DHCP for the lab.
+  # Pi-hole: ad blocking DNS for the lab.
   services.pihole-ftl = {
     enable = true;
     queryLogDeleter.enable = true;
@@ -52,8 +52,8 @@
     settings = {
       dns = {
         upstreams = ["127.0.0.1#5335"]; # Unbound
-        interface = "eth0"; # DHCP runs here
-        listeningMode = "ALL"; # also answers on wlan0, wg0, loopback
+        interface = "lab";
+        listeningMode = "ALL"; # also answers on house, wg0, loopback
 
         # Local records for every host in lab.nix, expanded to <name>.home.arpa.
         hosts = lib.mapAttrsToList (name: ip: "${ip} ${name}") lab.hosts;
@@ -64,23 +64,12 @@
         expandHosts = true;
       };
 
-      # Leases above .100, statics live below.
-      dhcp = {
-        active = true;
-        start = "10.42.0.100";
-        end = "10.42.0.200";
-        router = lab.gateway;
-        leaseTime = "24h";
-        ipv6 = false;
-        hosts = [
-          "bc:24:11:b3:74:86,${lab.hosts.celadon},celadon,infinite"
-          "bc:24:11:00:00:24,${lab.hosts.cinnabar},cinnabar,infinite"
-        ];
-      };
+      # The house shares our switch, and the Asus already hands out its addresses.
+      dhcp.active = false;
     };
   };
 
-  # Reachable on eth0 and wg0 only (10.42.0.1/admin). On wlan0, port 80 goes to Traefik.
+  # Reachable from the lab and wg0 only (10.42.0.1/admin). From the house, port 80 goes to Traefik.
   # Set the password after first boot with: sudo pihole setpassword
   services.pihole-web = {
     enable = true;

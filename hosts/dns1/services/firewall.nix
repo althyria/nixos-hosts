@@ -2,18 +2,18 @@
   # Open ports per interface so the lab never leaks services onto the house LAN.
   networking.firewall = {
     enable = true;
-    # Loose, as lab traffic is routed back out over wlan0.
+    # Loose, as lab traffic is routed back out to the house.
     checkReversePath = "loose";
     interfaces = {
       # House LAN: ssh, DNS and the WireGuard endpoint.
-      wlan0 = {
+      house = {
         allowedTCPPorts = [22 53];
         allowedUDPPorts = [53 51820];
       };
-      # Lab LAN: ssh, DNS, the Pi-hole UI, metrics and DHCP.
-      eth0 = {
+      # Lab LAN: ssh, DNS, the Pi-hole UI and metrics.
+      lab = {
         allowedTCPPorts = [22 53 80 9100];
-        allowedUDPPorts = [53 67];
+        allowedUDPPorts = [53];
       };
       # VPN peers: ssh, DNS and the Pi-hole UI.
       wg0 = {

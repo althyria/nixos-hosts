@@ -1,14 +1,10 @@
 # Shared values for dns1, imported by the modules that need them.
 rec {
-  # dns1 on the house LAN, over WiFi with a static address.
+  # dns1 on the house LAN, with a static address.
   house = {
     address = "192.168.50.2";
     gateway = "192.168.50.1"; # The Asus
   };
-
-  # iwd names a network's credential file after it. It prefers 5 GHz, as 2.4 GHz only manages about
-  # 50 Mbit/s, and falls back to the other if that's gone. Both have the same password.
-  wifiSsids = ["ASUS_78_5G" "ASUS_78"];
 
   # WireGuard: the Pi is .1, each peer gets one fixed address. A peer's ip is
   # both the only source we accept from it and the only route we send to it.

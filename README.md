@@ -11,10 +11,10 @@ Network, firewall, single sign-on, secrets and services are all in this reposito
 ```mermaid
 flowchart TD
   internet([Internet]) --> router[House router]
-  router -->|"WiFi, 80 and 443"| dns1
+  router -->|"80 and 443"| dns1
 
   subgraph lab [Lab network]
-    dns1["<b>dns1</b>, Raspberry Pi 4<br/>gateway, firewall, DNS, DHCP, WireGuard"]
+    dns1["<b>dns1</b>, Raspberry Pi 4<br/>gateway, firewall, DNS, WireGuard"]
     subgraph kanto [kanto, Proxmox]
       vermilion["<b>vermilion</b>, LXC<br/>Traefik, Authelia, CrowdSec"]
       celadon["<b>celadon</b>, VM<br/>Jellyfin, Navidrome, MPD, media stack"]

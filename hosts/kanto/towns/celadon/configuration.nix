@@ -4,6 +4,8 @@
     ../../../common/containers/media-stack
     # Services
     ../../../common/services/mpd.nix
+    # Shared options
+    ../../../common/optional/static-address.nix
     # Backups
     ./backups.nix
     # Hardware scan
@@ -18,10 +20,7 @@
     efi.canTouchEfiVariables = true;
   };
 
-  networking = {
-    hostName = "celadon";
-    useDHCP = true;
-  };
+  networking.hostName = "celadon";
 
   # Lets us use docker without sudo.
   users.users.serenity.extraGroups = ["docker"];

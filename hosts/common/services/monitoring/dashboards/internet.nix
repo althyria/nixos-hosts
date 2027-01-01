@@ -1,4 +1,4 @@
-# Tells apart our WiFi, our provider and our own sites when something feels slow.
+# Tells apart dns1, our provider and our own sites when something feels slow.
 {panels, ...}:
 with panels; {
   title = "Internet";
@@ -29,12 +29,12 @@ with panels; {
       {
         legendFormat = "Down";
         color = colors.blue;
-        expr = ''rate(node_network_receive_bytes_total{instance="dns1", device="wlan0"}[5m])'';
+        expr = ''rate(node_network_receive_bytes_total{instance="dns1", device=~"house|wlan0"}[5m])'';
       }
       {
         legendFormat = "Up";
         color = colors.purple;
-        expr = ''rate(node_network_transmit_bytes_total{instance="dns1", device="wlan0"}[5m])'';
+        expr = ''rate(node_network_transmit_bytes_total{instance="dns1", device=~"house|wlan0"}[5m])'';
       }
     ])
 

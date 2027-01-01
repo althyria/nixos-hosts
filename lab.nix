@@ -1,6 +1,6 @@
 # Addresses of our network, passed to every module as `lab`.
 rec {
-  # dns1 on the lab side: gateway, Pi-hole DNS and DHCP.
+  # dns1 on the lab side: gateway and Pi-hole DNS.
   gateway = "10.42.0.1";
 
   # The first three parts of every WireGuard address.

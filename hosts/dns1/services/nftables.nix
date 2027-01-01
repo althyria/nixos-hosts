@@ -14,24 +14,24 @@ in {
             type nat hook prerouting priority dstnat; policy accept;
 
             # Upstream forwards WAN 80/443 to the Pi's house address; hand them to Traefik
-            iifname "wlan0" ip daddr ${house.address} tcp dport { 80, 443 } dnat to ${traefik}
+            iifname "house" ip daddr ${house.address} tcp dport { 80, 443 } dnat to ${traefik}
 
             # Same for qBittorrent's peer port, which lives on celadon
-            iifname "wlan0" ip daddr ${house.address} meta l4proto { tcp, udp } \
+            iifname "house" ip daddr ${house.address} meta l4proto { tcp, udp } \
               th dport 32372 dnat to ${lab.hosts.celadon}
 
             # The Asus sends SSH from the internet to 2222, so it ends up in the tarpit.
-            iifname "wlan0" ip daddr ${house.address} tcp dport 2222 dnat to ${lab.hosts.route5}
+            iifname "house" ip daddr ${house.address} tcp dport 2222 dnat to ${lab.hosts.route5}
 
             # Force lab DNS through Pi-hole. Traefik is exempt so its DNS-01
             # checks can reach the public resolvers it is configured with.
-            iifname "eth0" ip saddr != ${traefik} ip daddr != ${lab.gateway} \
+            iifname "lab" ip saddr != ${traefik} ip daddr != ${lab.gateway} \
               meta l4proto { tcp, udp } th dport 53 dnat to ${lab.gateway}
           }
 
           chain postrouting {
             type nat hook postrouting priority srcnat; policy accept;
-            iifname { "eth0", "wg0" } oifname "wlan0" masquerade
+            iifname { "lab", "wg0" } oifname "house" masquerade
           }
         '';
       };
@@ -41,11 +41,11 @@ in {
         content = ''
           # Forwarding is still open, as it is today. Block DNS-over-TLS from the lab.
           # Tighten later: policy drop + explicit allows
-          # (house -> lab, wg0 -> lab, lab -> wlan0).
+          # (house -> lab, wg0 -> lab, lab -> house).
           chain forward {
             type filter hook forward priority filter; policy accept;
-            iifname "eth0" tcp dport 853 drop
-            iifname "eth0" udp dport 853 drop
+            iifname "lab" tcp dport 853 drop
+            iifname "lab" udp dport 853 drop
           }
         '';
       };
