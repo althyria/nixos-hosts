@@ -19,6 +19,13 @@ in {
   systemd.network = {
     enable = true;
 
+    # One core handled every packet, and at 180 Mbit/s that kept it fully busy. Everything then
+    # waited in front of it, where CAKE can't put anything first.
+    links."10-cable" = {
+      matchConfig.OriginalName = "eth0";
+      linkConfig.ReceivePacketSteeringCPUMask = "all";
+    };
+
     netdevs = {
       "10-house" = port "house" "02:00:c0:a8:32:02";
       "10-lab" = port "lab" "02:00:0a:2a:00:01";

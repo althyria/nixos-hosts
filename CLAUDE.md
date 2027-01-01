@@ -43,8 +43,8 @@ kanto, Proxmox
 - **Peer traffic** for qBittorrent, port 32372, goes from dns1 straight to celadon.
 - **SSH from the internet** only reaches the tarpit on route5: the Asus sends port 22 to 2222 on
   dns1. Never forward 22 to 22, as that's our real SSH.
-- **The lab's internet** is capped on dns1 for all hosts together, at 200 Mbit/s down and 25 up.
-  That leaves more than half to the house, and torrents go last. Otherwise they make Jellyfin
+- **The lab's internet** is capped on dns1 for all hosts together, at 100 Mbit/s down and 15 up.
+  That leaves three quarters to the house, and torrents go last. Otherwise they make Jellyfin
   stutter and slow down the house. Uploads to the house itself aren't capped. See `shaping.nix`.
 - **CrowdSec** on vermilion keeps every ban. A host whose own logs show attackers, for now route5,
   runs one too and reports to it, see `endlessh.nix`. Both use our fork,

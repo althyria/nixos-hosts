@@ -1,12 +1,12 @@
 {lab, ...}: {
   # A full internet connection makes everything wait at our provider, and Jellyfin stutters. So the
-  # whole lab together gets less than half of what it manages, about 420 Mbit/s down and 59 up, and
+  # whole lab together gets a quarter of what it manages, about 420 Mbit/s down and 59 up, and
   # the house has the rest. The queues are then here, where CAKE shares them fairly and torrents go
   # last.
   systemd.network.networks = {
     # Downloads. What leaves this port came from outside, except for the little dns1 sends itself.
     "20-lab".cakeConfig = {
-      Bandwidth = "200M";
+      Bandwidth = "100M";
       PriorityQueueingPreset = "diffserv4"; # Knows a class for what may wait
     };
 
@@ -20,7 +20,7 @@
       };
       cakeConfig = {
         Parent = "1:10";
-        Bandwidth = "25M";
+        Bandwidth = "15M";
         PriorityQueueingPreset = "diffserv4";
       };
     };

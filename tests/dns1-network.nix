@@ -287,8 +287,8 @@ in
       with subtest("the lab's internet is capped both ways, and the house's isn't touched"):
           queues = dns1.succeed("tc qdisc show")
           for queue in [
-              r"cake .*dev lab root .*bandwidth 200Mbit",
-              r"cake .*dev house parent 1:10 .*bandwidth 25Mbit",
+              r"cake .*dev lab root .*bandwidth 100Mbit",
+              r"cake .*dev house parent 1:10 .*bandwidth 15Mbit",
           ]:
               assert re.search(queue, queues), queues
 
