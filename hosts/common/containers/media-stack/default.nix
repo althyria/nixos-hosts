@@ -4,6 +4,7 @@
     ./navidrome.nix
     ./qbittorrent.nix
     ./servarr.nix
+    ./watching.nix
   ];
 
   # Containers on their own network can find each other by name.

@@ -69,7 +69,8 @@ notes that matter.
 
 - If the database migrates, first stop that container and copy its folder in `/srv/containers`,
   after checking there's space. Backups may be off, see `hosts/common/optional/borgmatic.nix`
-- Say when to touch the YubiKey, then run `just deploy celadon`
+- celadon deploys itself after a push, once nobody watches. So push only after that copy is made
+- To see it right away, say when to touch the YubiKey, then run `just deploy celadon`
 
 ## 7. Check
 

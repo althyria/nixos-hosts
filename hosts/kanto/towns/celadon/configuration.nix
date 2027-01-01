@@ -6,6 +6,7 @@
     ../../../common/services/mpd.nix
     # Shared options
     ../../../common/optional/static-address.nix
+    ../../../common/optional/pull-deploy.nix
     # Backups
     ./backups.nix
     # Hardware scan
