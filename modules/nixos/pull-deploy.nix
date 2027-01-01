@@ -11,6 +11,8 @@
     lib.concatMapStrings (key: ''* namespaces="git" ${key}'' + "\n") cfg.signingKeys
   );
 
+  runsUrls = map (url: "${url}/actions/workflows/${cfg.workflow}/runs") cfg.apiUrls;
+
   deploy = pkgs.writeShellApplication {
     name = "pull-deploy";
     runtimeInputs = [
@@ -26,7 +28,7 @@
     ];
     text = ''
       git_url=${lib.escapeShellArg cfg.gitUrl}
-      runs_url=${lib.escapeShellArg "${cfg.apiUrl}/actions/workflows/${cfg.workflow}/runs"}
+      runs_urls=(${lib.escapeShellArgs runsUrls})
       branch=${lib.escapeShellArg cfg.branch}
       configuration=${lib.escapeShellArg cfg.configuration}
       busy_units=(${lib.escapeShellArgs cfg.waitFor})
@@ -98,11 +100,14 @@ in {
       description = "Where to fetch commits.";
     };
 
-    apiUrl = mkOption {
-      type = types.str;
-      default = "https://api.github.com/repos/${cfg.repository}";
-      defaultText = lib.literalExpression ''"https://api.github.com/repos/''${repository}"'';
-      description = "Where to ask if a commit passed CI.";
+    apiUrls = mkOption {
+      type = types.nonEmptyListOf types.str;
+      default = ["https://api.github.com/repos/${cfg.repository}"];
+      defaultText = lib.literalExpression ''["https://api.github.com/repos/''${repository}"]'';
+      description = ''
+        Where to ask if a commit passed CI. The first one that answers counts, so a cache can go in
+        front of GitHub.
+      '';
     };
   };
 

@@ -19,15 +19,24 @@ is_signed() {
     verify-commit "$1"
 }
 
-# Prints success, pending or failed.
+# Prints success, pending or failed, from the first address that gives a proper answer.
 ci_result() {
-  curl --silent --show-error --fail --max-time 30 \
-    "$runs_url?head_sha=$1&branch=$branch&event=push" |
-    jq --raw-output --arg commit "$1" '
-      [.workflow_runs[] | select(.head_sha == $commit)]
-      | if any(.conclusion == "success") then "success"
-        elif length == 0 or any(.status != "completed") then "pending"
-        else "failed" end'
+  local url result
+  for url in "${runs_urls[@]}"; do
+    result=$(
+      curl --silent --show-error --fail --max-time 30 \
+        "$url?head_sha=$1&branch=$branch&event=push" |
+        jq --raw-output --arg commit "$1" '
+          [.workflow_runs[] | select(.head_sha == $commit)]
+          | if any(.conclusion == "success") then "success"
+            elif length == 0 or any(.status != "completed") then "pending"
+            else "failed" end'
+    ) || continue
+    if [[ -n $result ]]; then
+      echo "$result"
+      return
+    fi
+  done
 }
 
 activate() {

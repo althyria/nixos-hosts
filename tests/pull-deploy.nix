@@ -18,10 +18,11 @@ in
       pkgs,
       ...
     }: let
-      # Says what the test wrote to /srv/ci/<commit>, in the way GitHub does.
+      # Says what the test wrote to <folder>/<commit>, in the way GitHub does.
       fakeGithub = pkgs.writers.writePython3 "fake-github" {} ''
         import json
         import pathlib
+        import sys
         from http.server import BaseHTTPRequestHandler, HTTPServer
         from urllib.parse import parse_qs, urlparse
 
@@ -29,7 +30,7 @@ in
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
                 commit = parse_qs(urlparse(self.path).query)["head_sha"][0]
-                result = pathlib.Path("/srv/ci", commit)
+                result = pathlib.Path(sys.argv[2], commit)
                 runs = []
                 if result.exists():
                     status, conclusion = result.read_text().split()
@@ -43,7 +44,7 @@ in
                 self.wfile.write(json.dumps({"workflow_runs": runs}).encode())
 
 
-        HTTPServer(("127.0.0.1", 8000), Handler).serve_forever()
+        HTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
       '';
 
       web = port: {
@@ -59,7 +60,8 @@ in
         repository = "someone/something";
         configuration = "machine";
         gitUrl = "/srv/github";
-        apiUrl = "http://127.0.0.1:8000";
+        # A cache that's off at first, and then GitHub.
+        apiUrls = ["http://127.0.0.1:8001" "http://127.0.0.1:8000"];
         healthUrls = ["http://127.0.0.1:8080"];
         waitFor = ["backup.service"];
         signingKeys = [(lib.fileContents "${keys}/trusted.pub")];
@@ -71,8 +73,10 @@ in
       systemd.services = {
         fake-github = {
           wantedBy = ["multi-user.target"];
-          serviceConfig.ExecStart = fakeGithub;
+          serviceConfig.ExecStart = "${fakeGithub} 8000 /srv/ci";
         };
+        fake-cache.serviceConfig.ExecStart = "${fakeGithub} 8001 /srv/cache";
+        broken-cache = web 8001 // {wantedBy = [];};
         app = web 8080;
         backup.serviceConfig = {
           Type = "oneshot";
@@ -242,6 +246,29 @@ in
               pull("failed to deploy before", works=False)
 
       with subtest("deploys the fix"):
+          sha = commit("better")
+          pull(f"deployed {sha}")
+          runs("better")
+
+      with subtest("asks the cache first"):
+          machine.succeed("mkdir /srv/cache && systemctl start fake-cache")
+          machine.wait_for_open_port(8001)
+          sha = commit("good", ci="completed failure")
+          pull("waiting for CI")
+          machine.succeed(f"echo 'completed success' > /srv/cache/{sha}")
+          pull(f"deployed {sha}")
+          runs("good")
+
+      with subtest("the cache can't approve a stranger"):
+          sha = commit("better", key="stranger", ci=None)
+          machine.succeed(f"echo 'completed success' > /srv/cache/{sha}")
+          pull("isn't signed by a key we trust", works=False)
+          runs("good")
+          undo()
+
+      with subtest("asks GitHub when the cache is broken"):
+          machine.succeed("systemctl stop fake-cache && systemctl start broken-cache")
+          machine.wait_for_open_port(8001)
           sha = commit("better")
           pull(f"deployed {sha}")
           runs("better")

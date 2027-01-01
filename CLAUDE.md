@@ -151,6 +151,8 @@ saffron, deploy `master` from GitHub within about 5 minutes, once the newest com
 passed CI. They roll back if they aren't healthy afterwards. **So pushing to `master` deploys to
 them.**
 `just deploy` still works, and lasts until the next push that changes the host.
+They ask lavender whether CI passed, as GitHub only answers our house 60 times an hour, and GitHub
+itself when lavender is down. Every host checks the signature on its own. See `ci-cache.nix`.
 
 ## Weekly updates
 

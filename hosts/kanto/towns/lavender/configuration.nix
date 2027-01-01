@@ -5,6 +5,7 @@
     # Deploys itself
     ../../../common/optional/pull-deploy.nix
     # Services
+    ../../../common/services/ci-cache.nix
     ../../../common/services/monitoring
     # Secrets
     ./secrets
