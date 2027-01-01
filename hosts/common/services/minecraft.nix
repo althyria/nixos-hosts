@@ -62,7 +62,9 @@ in {
     servers.kanto = {
       enable = true;
       package = pkgs.forge-server;
-      jvmOpts = ["-Xms1G" "-Xmx4G"];
+      # Packs this size want 8 GB. Keep fuchsia's memory in tofu/containers.tf well above that, as
+      # Java needs some more and the other games run there too.
+      jvmOpts = ["-Xms4G" "-Xmx8G"];
 
       serverProperties = {
         server-port = port;
@@ -94,9 +96,9 @@ in {
   # Borgmatic gives up root's right to write everywhere, so let it write to the console.
   systemd.services.borgmatic.serviceConfig.SupplementaryGroups = ["minecraft"];
 
-  # Only for us at home.
+  # Only for us at home, also through Traefik.
   networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -p tcp -s ${lab.subnets.house} --dport ${toString port} \
-      -j nixos-fw-accept
+    iptables -A nixos-fw -p tcp -s ${lab.subnets.house},${lab.hosts.vermilion} \
+      --dport ${toString port} -j nixos-fw-accept
   '';
 }

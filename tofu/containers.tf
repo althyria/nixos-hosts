@@ -9,7 +9,7 @@ locals {
     route4    = { id = 106, cores = 1, memory = 2048, swap = 512, disk = 16 }
     lavender  = { id = 107, cores = 1, memory = 2048, swap = 512, disk = 16 }
     route5    = { id = 108, cores = 1, memory = 2048, swap = 512, disk = 8 }
-    fuchsia   = { id = 110, cores = 4, memory = 7168, swap = 512, disk = 32 }
+    fuchsia   = { id = 110, cores = 8, memory = 14336, swap = 512, disk = 32 }
     route6    = { id = 111, cores = 1, memory = 1024, swap = 512, disk = 8 }
     route7    = { id = 112, cores = 1, memory = 512, swap = 512, disk = 8 }
   }

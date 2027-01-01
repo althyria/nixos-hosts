@@ -18,6 +18,7 @@
   };
 in {
   imports = [
+    ./games.nix
     ./middlewares.nix
     ./routers.nix
   ];

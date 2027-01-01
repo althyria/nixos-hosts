@@ -49,8 +49,10 @@ kanto, Proxmox
 - **CrowdSec** on vermilion keeps every ban. A host whose own logs show attackers, for now route5,
   runs one too and reports to it, see `endlessh.nix`. Both use our fork,
   `nix-flake-crowdsec`. It lives on Codeberg, but we fetch its copy on GitHub, so push to both.
-- **MPD** and its music share are open to the house LAN only, without Traefik. So are the game
-  servers on fuchsia. Deploy it only while nobody plays.
+- **MPD** and its music share are open to the house LAN only, without Traefik.
+- **Games** on fuchsia are open to the house LAN only too, at `minecraft`, `factorio` and
+  `terraria.althyria.dev`. Traefik passes them on, see `traefik/games.nix`. Deploy fuchsia and
+  vermilion only while nobody plays.
 - **Mail** from our services goes to route7, port 25 without a login, which hands it to StartMail. It
   only sends to our own domains, and everything comes from `admin@althyria.dev`.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can

@@ -47,9 +47,9 @@ in {
     fi
   '';
 
-  # Only for us at home.
+  # Only for us at home, also through Traefik.
   networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -p udp -s ${lab.subnets.house} --dport ${toString cfg.port} \
-      -j nixos-fw-accept
+    iptables -A nixos-fw -p udp -s ${lab.subnets.house},${lab.hosts.vermilion} \
+      --dport ${toString cfg.port} -j nixos-fw-accept
   '';
 }

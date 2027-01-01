@@ -16,9 +16,9 @@ in {
 
   systemd.tmpfiles.rules = ["d ${cfg.dataDir}/worlds 0750 terraria terraria -"];
 
-  # It has no password, so only for us at home.
+  # It has no password, so only for us at home, also through Traefik.
   networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -p tcp -s ${lab.subnets.house} --dport ${toString cfg.port} \
-      -j nixos-fw-accept
+    iptables -A nixos-fw -p tcp -s ${lab.subnets.house},${lab.hosts.vermilion} \
+      --dport ${toString cfg.port} -j nixos-fw-accept
   '';
 }
