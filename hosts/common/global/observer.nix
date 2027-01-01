@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   lab,
@@ -8,7 +9,7 @@
   # every user.
   observe = pkgs.writeShellApplication {
     name = "observe";
-    runtimeInputs = [pkgs.coreutils pkgs.systemd];
+    runtimeInputs = [pkgs.coreutils pkgs.curl pkgs.iproute2 pkgs.systemd];
     text = ''
       read -r action unit _ <<< "''${SSH_ORIGINAL_COMMAND:-}" || true
 
@@ -26,7 +27,16 @@
           ;;
         status) need_unit; systemctl status --no-pager --lines=0 "$unit" ;;
         logs) need_unit; journalctl --no-pager --lines=200 --unit="$unit" ;;
-        *) echo "use: version, problems, status <unit> or logs <unit>" >&2; exit 2 ;;
+        # Addresses, which devices are around, and how full our queues are.
+        network) ip -brief address; ip neighbour; tc -statistics qdisc ;;
+        ${lib.optionalString config.services.prometheus.enable ''
+        # Asks Prometheus, which can't be changed this way.
+        metrics)
+          curl --silent --get --data-urlencode "query=''${SSH_ORIGINAL_COMMAND#metrics }" \
+            http://localhost:${toString config.services.prometheus.port}/api/v1/query
+          ;;
+      ''}
+        *) echo "use: version, problems, network, status <unit> or logs <unit>" >&2; exit 2 ;;
       esac
     '';
   };

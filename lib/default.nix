@@ -19,6 +19,7 @@
           ../hosts/common/global/logs.nix
           ../hosts/common/global/metrics.nix
           ../hosts/common/global/observer.nix
+          ../hosts/common/global/maintenance.nix
           ../hosts/common/global/versions.nix
         ]
         ++ builtins.attrValues inputs.self.nixosModules;

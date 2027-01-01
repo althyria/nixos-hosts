@@ -97,6 +97,10 @@
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           module = self.nixosModules.pull-deploy;
         };
+        maintenance = import ./tests/maintenance.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit lab;
+        };
         dns1-network = import ./tests/dns1-network.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           inherit lab;

@@ -13,6 +13,7 @@
     ./services/shaping.nix
     ./services/unbound.nix
     ./services/sinkhole.nix
+    ./services/profile.nix
     # Secrets
     ./secrets
     # Generic aarch64 image, boots the Pi 4 through U-Boot.

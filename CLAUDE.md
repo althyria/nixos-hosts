@@ -120,7 +120,13 @@ ignores the version we pinned.
 - `just build <host>` and `just deploy <host>`, which needs a YubiKey touch
 - `just status` shows which hosts still need a deploy
 - `just observe <host> problems`, `status <unit>` or `logs <unit>` looks at a host. It can't
-  change anything, so it needs no touch. Add commands in `hosts/common/global/observer.nix`
+  change anything, so it needs no touch. `network` shows its addresses and queues, and
+  `metrics <query>` asks Prometheus on lavender. Add commands in
+  `hosts/common/global/observer.nix`
+- `just maintain <host> restart <failed unit>` or `deploy` needs no touch either. It only restarts
+  what already failed, and only deploys our newest signed commit. On dns1, `profile` logs what its
+  processor is busy with. Say so before using these, and don't add any to
+  `hosts/common/global/maintenance.nix` without asking
 - `just outdated` lists containers with a newer release, `/update-celadon` updates them
 - `nix fmt .` formats everything
 - `nix build .#jellyfin-patched` builds one of our packages

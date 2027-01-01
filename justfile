@@ -18,8 +18,13 @@ deploy-password *ARGS:
 boot *ARGS:
   NIX_SSHOPTS="-A" nixos-rebuild boot --flake .#{{ARGS}} --target-host {{ARGS}} --sudo
 
-# Look at a host without a touch: version, problems, status <unit> or logs <unit>.
-observe HOST *COMMAND:
+# Look at a host without a touch: version, problems, network, status or logs <unit>, metrics <query>.
+observe HOST *COMMAND: (_ssh "observer" HOST COMMAND)
+
+# Fix small things without a touch: restart <failed unit>, deploy or profile.
+maintain HOST *COMMAND: (_ssh "maintenance" HOST COMMAND)
+
+_ssh ACCOUNT HOST *COMMAND:
   #!/usr/bin/env bash
   set -euo pipefail
 
@@ -29,8 +34,8 @@ observe HOST *COMMAND:
   key=$(find hosts -path '*/{{HOST}}/ssh_host_ed25519_key.pub' -exec cat {} +)
   echo "{{HOST}}.home.arpa $key" > "$known_hosts"
 
-  ssh -n -F none -i ~/.ssh/observer -o IdentityAgent=none -o BatchMode=yes -o ConnectTimeout=5 \
-    -o UserKnownHostsFile="$known_hosts" observer@{{HOST}}.home.arpa {{COMMAND}}
+  ssh -n -F none -i ~/.ssh/{{ACCOUNT}} -o IdentityAgent=none -o BatchMode=yes -o ConnectTimeout=5 \
+    -o UserKnownHostsFile="$known_hosts" {{ACCOUNT}}@{{HOST}}.home.arpa {{quote(COMMAND)}}
 
 # Compare what our hosts run with what this repo builds.
 status *HOSTS:
