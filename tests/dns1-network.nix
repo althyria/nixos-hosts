@@ -247,8 +247,10 @@ in
               check(pc, address, 9100, "")
           check(pc, "${house.address}", 80, "guest 192.168.50.54")
           check(pc, "${lab.gateway}", 80, "")
-          for port in [22, 53, 80, 9100]:
+          for port in [22, 53, 9100]:
               check(celadon, "${lab.gateway}", port, "dns1 ${lab.hosts.celadon}")
+          # Pi-hole's page is only for dns1 itself.
+          check(celadon, "${lab.gateway}", 80, "")
 
       with subtest("nobody is told to go around dns1"):
           for machine in [pc, celadon]:

@@ -10,14 +10,14 @@
         allowedTCPPorts = [22 53];
         allowedUDPPorts = [53 51820];
       };
-      # Lab LAN: ssh, DNS, the Pi-hole UI and metrics.
+      # Lab LAN: ssh, DNS and metrics.
       lab = {
-        allowedTCPPorts = [22 53 80 9100];
+        allowedTCPPorts = [22 53 9100];
         allowedUDPPorts = [53];
       };
-      # VPN peers: ssh, DNS and the Pi-hole UI.
+      # VPN peers: ssh and DNS.
       wg0 = {
-        allowedTCPPorts = [22 53 80];
+        allowedTCPPorts = [22 53];
         allowedUDPPorts = [53];
       };
     };

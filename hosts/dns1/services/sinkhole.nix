@@ -69,8 +69,8 @@
     };
   };
 
-  # Reachable from the lab and wg0 only (10.42.0.1/admin). From the house, port 80 goes to Traefik.
-  # Set the password after first boot with: sudo pihole setpassword
+  # Our setup loads the blocklists through this, and the firewall keeps it to dns1 itself. To look
+  # at it: ssh -L 8080:localhost:80 dns1, then http://localhost:8080/admin
   services.pihole-web = {
     enable = true;
     ports = [80];
