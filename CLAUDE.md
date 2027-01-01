@@ -20,7 +20,7 @@ dns1, Raspberry Pi 4 --------- WireGuard (wg0), 10.161.158.0/24, no peers yet
 lab LAN, 10.42.0.0/24
    |
 kanto, Proxmox
-   |-- vermilion  town, LXC   Traefik, Authelia, CrowdSec
+   |-- vermilion  town, LXC   Traefik, Authelia, CrowdSec, Glance
    |-- celadon    town, VM    Jellyfin, Navidrome, the *arrs, Bazarr, Seerr, qBittorrent, MPD
    |-- saffron    town, LXC   Forgejo, Opengist
    |-- lavender   town, LXC   Prometheus, Loki, Grafana, Alertmanager
@@ -40,6 +40,8 @@ kanto, Proxmox
 - **The switch** carries both the house and the lab, as it can't do VLANs and the Pi has one port.
   `hosts/dns1/network.nix` keeps them apart, and `checks.x86_64-linux.dns1-network` tests that.
 - **Web traffic** goes to Traefik on vermilion, which passes it on to `<host>.home.arpa`.
+- **The homepage**, `home.althyria.dev`, lists everything in `sites.nix` by itself. Give a new site
+  its place in `homepage.nix`.
 - **Peer traffic** for qBittorrent, port 32372, goes from dns1 straight to celadon.
 - **SSH from the internet** only reaches the tarpit on route5: the Asus sends port 22 to 2222 on
   dns1. Never forward 22 to 22, as that's our real SSH.

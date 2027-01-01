@@ -50,11 +50,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798618757,
-        "narHash": "sha256-rsiPbUvG70EBUFrb7zobe/yOSAtpwO3/+T3sKa86tZQ=",
+        "lastModified": 1798778814,
+        "narHash": "sha256-u5GffSCFvzcOk1JWFK4QQ7UDihxlMMrwED12rCWvCQE=",
         "owner": "althyria",
         "repo": "nix-flake-crowdsec",
-        "rev": "7efe11fc38beb476832e6b3d2b0985d29d5087d2",
+        "rev": "8a118a8e8e9cbe99caa719df41a03af28490dca3",
         "type": "github"
       },
       "original": {

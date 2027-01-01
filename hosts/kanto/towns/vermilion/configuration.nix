@@ -6,6 +6,7 @@
     ../../../common/services/traefik
     ../../../common/services/crowdsec
     ../../../common/services/authelia
+    ../../../common/services/homepage.nix
     # Backups
     ./backups.nix
     # Secrets

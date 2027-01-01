@@ -13,6 +13,7 @@
     bazarr = "morpheus65535/bazarr";
     crowdsec = "crowdsecurity/crowdsec";
     endlessh = "shizunge/endlessh-go";
+    glance = "glanceapp/glance";
     grafana = "grafana/grafana";
     immich = "immich-app/immich";
     jellyfin = "jellyfin/jellyfin";
@@ -35,7 +36,7 @@
   };
 
   native = {
-    inherit (services) crowdsec grafana immich loki mealie opencloud opengist prometheus;
+    inherit (services) crowdsec glance grafana immich loki mealie opencloud opengist prometheus;
     inherit (services) traefik unbound vaultwarden;
     inherit (services.prometheus) alertmanager;
     authelia = services.authelia.instances.main or {enable = false;};
