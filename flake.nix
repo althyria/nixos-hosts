@@ -110,6 +110,10 @@
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           module = self.nixosModules.pull-deploy;
         };
+        deploy-guard = import ./tests/deploy-guard.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          module = self.nixosModules.deploy-guard;
+        };
         maintenance = import ./tests/maintenance.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           inherit lab;

@@ -24,6 +24,16 @@ _rebuild ACTION HOST:
   NIX_SSHOPTS="-A -o UserKnownHostsFile=$known_hosts" nixos-rebuild {{ACTION}} --flake .#{{HOST}} \
     --target-host {{HOST}} --sudo --use-substitutes
 
+  # Without this login, dns1 goes back to the version before, see its deploy-guard.
+  if [[ {{ACTION}} == switch ]]; then
+    for _ in {1..12}; do
+      just observe {{HOST}} version >/dev/null && exit
+      sleep 5
+    done
+    echo "can't log in to {{HOST}} after the deploy" >&2
+    exit 1
+  fi
+
 # Our repo knows every host's key, so we can log in from a new PC too.
 _known_host HOST:
   @key=$(cat "$(find hosts -path '*/{{HOST}}/ssh_host_ed25519_key.pub')") && \

@@ -36,7 +36,9 @@ kanto, Proxmox
 ```
 
 - **dns1** is the lab's gateway and DNS (Pi-hole, then Unbound). Its cable is the lab's only way
-  out, so if it breaks, every other host loses internet and names. Deploy it last.
+  out, so if it breaks, every other host loses internet and names. Deploy it last. It restarts into
+  the version before, unless `observer` logs in within 5 minutes of a deploy. `just deploy` does
+  that, and `just observe dns1 version` does too.
 - **The switch** carries both the house and the lab, as it can't do VLANs and the Pi has one port.
   `hosts/dns1/network.nix` keeps them apart, and `checks.x86_64-linux.dns1-network` tests that.
 - **Web traffic** goes to Traefik on vermilion, which passes it on to `<host>.home.arpa`.

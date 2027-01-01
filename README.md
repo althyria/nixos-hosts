@@ -76,7 +76,8 @@ has no keys to the lab.
 Most containers deploy themselves. Every few minutes they look for a new commit, and only take it if
 it's signed by us and passed CI. Then they check their own health, and roll back if something broke.
 That's [a module of its own](modules/nixos/pull-deploy.nix), [tested in a VM](tests/pull-deploy.nix).
-The other hosts are deployed by hand, approved with the YubiKey.
+The other hosts are deployed by hand, approved with the YubiKey. Our gateway goes back
+[by itself](modules/nixos/deploy-guard.nix) if a deploy locks us out.
 
 ## Who manages what
 

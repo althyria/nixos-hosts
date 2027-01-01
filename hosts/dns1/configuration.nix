@@ -42,6 +42,13 @@
   # these are addresses, Cloudflare's time servers, and don't need DNS.
   services.timesyncd.servers = ["162.159.200.1" "162.159.200.123"];
 
+  # A bad deploy here cuts off the lab, and us from fixing it. `just deploy` does this login, which
+  # needs no touch.
+  services.deploy-guard = {
+    enable = true;
+    user = "observer";
+  };
+
   # PAM already refuses passwords over SSH, so don't offer the prompt either.
   services.openssh.settings.KbdInteractiveAuthentication = false;
 
