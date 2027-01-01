@@ -1,0 +1,18 @@
+- name: stop the vm
+  hosts: localhost
+  gather_facts: false
+  vars:
+    vm: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}"
+  tasks:
+    - name: stop it
+      ansible.builtin.command: pkill --pidfile {{ vm }}/pid
+      args:
+        removes: "{{ vm }}/pid"
+      register: stopped
+      failed_when: stopped.rc | default(0) > 1 # 1 means it's already gone
+
+    - name: delete what it used
+      ansible.builtin.file:
+        path: "{{ vm }}/{{ item }}"
+        state: absent
+      loop: [pid, disk.qcow2, seed, key, key.pub, console.log]

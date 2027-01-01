@@ -17,6 +17,10 @@
     agenix-rekey.url = "github:oddlama/agenix-rekey";
     agenix-rekey.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Checks that run before every commit.
+    git-hooks.url = "github:cachix/git-hooks.nix";
+    git-hooks.inputs.nixpkgs.follows = "nixpkgs";
+
     # Our fork of the CrowdSec module, used instead of the one in nixpkgs. It lives on Codeberg, but
     # that's down more often than GitHub, which our CI needs anyway.
     crowdsec.url = "github:althyria/nix-flake-crowdsec";
@@ -34,10 +38,17 @@
     nixpkgs,
     agenix-rekey,
     flake-utils,
+    git-hooks,
     ...
   } @ inputs: let
     lab = import ./lab.nix;
     inherit (import ./lib {inherit inputs lab;}) mkHost;
+
+    hooksFor = pkgs:
+      git-hooks.lib.${pkgs.stdenv.hostPlatform.system}.run {
+        src = ./.;
+        hooks = import ./hooks.nix {inherit pkgs;};
+      };
   in
     {
       # Tells agenix-rekey which hosts and secrets we have.
@@ -91,8 +102,10 @@
       packages.x86_64-linux = import ./pkgs nixpkgs.legacyPackages.x86_64-linux;
       overlays = import ./overlays;
 
-      # Tests in a VM, run with `nix build .#checks.x86_64-linux.pull-deploy`.
+      # What our hooks check, and tests in a VM. Run one with
+      # `nix build .#checks.x86_64-linux.pull-deploy`.
       checks.x86_64-linux = {
+        hooks = hooksFor nixpkgs.legacyPackages.x86_64-linux;
         pull-deploy = import ./tests/pull-deploy.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           module = self.nixosModules.pull-deploy;
@@ -115,6 +128,7 @@
     in {
       # Everything our justfile needs, in the versions we pinned.
       devShells.default = pkgs.mkShell {
+        inherit (hooksFor pkgs) shellHook;
         packages = [
           pkgs.agenix-rekey
           pkgs.ansible
@@ -123,6 +137,17 @@
           pkgs.nixos-rebuild-ng
           pkgs.skopeo
           (import ./pkgs pkgs).tofu
+        ];
+      };
+
+      # Checks our playbooks, see ansible/README.md. Separate, as QEMU is big.
+      devShells.ansible = pkgs.mkShell {
+        packages = [
+          pkgs.ansible
+          pkgs.ansible-lint
+          pkgs.molecule
+          pkgs.procps
+          pkgs.qemu_kvm
         ];
       };
 

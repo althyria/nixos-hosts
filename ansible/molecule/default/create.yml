@@ -1,0 +1,81 @@
+- name: start a debian vm
+  hosts: localhost
+  gather_facts: false
+  vars:
+    vm: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}"
+    image: debian-13-genericcloud-amd64.qcow2
+    mirror: https://cloud.debian.org/images/cloud/trixie/latest
+    cache: "{{ lookup('env', 'HOME') }}/.cache/ansible-test"
+  tasks:
+    - name: create its folders
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0700'
+      loop:
+        - "{{ cache }}"
+        - "{{ vm }}/seed"
+
+    # Only fetches it again once Debian has a newer one.
+    - name: fetch debian's newest image
+      ansible.builtin.get_url:
+        url: "{{ mirror }}/{{ image }}"
+        dest: "{{ cache }}/{{ image }}"
+        checksum: "sha512:{{ mirror }}/SHA512SUMS"
+        mode: '0600'
+
+    - name: create a key for this test
+      ansible.builtin.command: ssh-keygen -q -t ed25519 -N '' -f {{ vm }}/key
+      args:
+        creates: "{{ vm }}/key"
+
+    # Like a new server: there's only root, with our key.
+    - name: describe the vm for cloud-init
+      ansible.builtin.copy:
+        content: "{{ item.content }}"
+        dest: "{{ vm }}/seed/{{ item.name }}"
+        mode: '0600'
+      loop:
+        - name: meta-data
+          content: |
+            instance-id: debian
+            local-hostname: debian
+        - name: user-data
+          content: |
+            #cloud-config
+            disable_root: false
+            users:
+              - name: root
+                ssh_authorized_keys: ["{{ lookup('file', vm ~ '/key.pub') }}"]
+
+    - name: create a disk on top of the image
+      ansible.builtin.command: >-
+        qemu-img create -q -f qcow2 -F qcow2 -b {{ cache }}/{{ image }} {{ vm }}/disk.qcow2 10G
+      args:
+        creates: "{{ vm }}/disk.qcow2"
+
+    # Kubernetes wants two cores and 2 GB. Only this machine can reach its SSH.
+    - name: start it
+      ansible.builtin.command: >-
+        qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m 2048 -display none
+        -drive file={{ vm }}/disk.qcow2,if=virtio
+        -drive driver=vvfat,dir={{ vm }}/seed,label=cidata,if=virtio,read-only=on
+        -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2299-:22
+        -serial file:{{ vm }}/console.log
+        -daemonize -pidfile {{ vm }}/pid
+      args:
+        creates: "{{ vm }}/pid"
+
+- name: wait for it
+  hosts: kubernetes
+  gather_facts: false
+  vars:
+    login: root
+  tasks:
+    - name: wait until root can log in
+      ansible.builtin.wait_for_connection:
+        timeout: 120
+
+    - name: wait until cloud-init is done
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false

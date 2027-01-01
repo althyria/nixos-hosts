@@ -1,0 +1,25 @@
+# Most servers come with swap, and the playbook has to get rid of it.
+- name: add swap
+  hosts: kubernetes
+  vars:
+    login: root
+  tasks:
+    - name: create a file for it
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - fallocate --length 128M /swapfile
+        - chmod 600 /swapfile
+        - mkswap /swapfile
+        - swapon /swapfile
+      changed_when: true
+
+    - name: use it after a restart
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: /swapfile none swap sw 0 0
+
+# A new server's first run. From here on, only admin can log in.
+- name: bootstrap as root
+  ansible.builtin.import_playbook: ../../01-bootstrap.yaml
+  vars:
+    login: root

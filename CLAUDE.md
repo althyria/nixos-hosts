@@ -131,9 +131,13 @@ ignores the version we pinned.
   `hosts/common/global/maintenance.nix` without asking
 - `just outdated` lists containers with a newer release, `/update-celadon` updates them
 - `nix fmt .` formats everything
+- `just test-ansible` runs our playbooks for Debian on a new VM. Do that after changing one
 - `nix build .#jellyfin-patched` builds one of our packages
 - `just secrets` after changing a secret or adding a host, needs the YubiKey. It generates random
   secrets that don't exist yet from their `generator`, then rekeys
+
+Before every commit, git runs the checks in `hooks.nix`, and so does GitHub. Our dev shell installs
+them. Fix what they find instead of skipping them with `--no-verify`.
 
 Flakes only see files git knows about, so `git add` new ones before building.
 

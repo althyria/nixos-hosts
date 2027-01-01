@@ -31,8 +31,9 @@ jobs:
 
       - uses: ./.github/actions/setup-nix
 
-      - name: Check the formatting
-        run: nix fmt -- --check .
+      # The same as before every commit, see hooks.nix.
+      - name: Check formatting, workflows and playbooks
+        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.hooks
 
       - name: Scan the history for secrets
         run: nix run --inputs-from . nixpkgs#gitleaks -- git --redact --no-banner .
@@ -96,3 +97,18 @@ jobs:
         env:
           TEST: ${{ matrix.test }}
         run: nix build --no-link --print-build-logs ".#checks.x86_64-linux.$TEST"
+
+  # Runs our playbooks for Debian twice on a new VM. The second time mustn't change anything.
+  ansible:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-nix
+
+      - name: Test the playbooks
+        working-directory: ansible
+        run: nix develop ..#ansible -c molecule test

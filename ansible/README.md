@@ -18,6 +18,13 @@ just ansible 02-kubernetes --limit kube01
 All of them can run again at any time. After the first run, `--check --diff` only shows what would
 change. Addresses come from [`lab.nix`](../lab.nix), except for those of the Kubernetes nodes.
 
+## Tests
+
+`just test-ansible` starts a new Debian VM and runs the first two playbooks on it, like on a new
+server. Then it runs them again, which mustn't change anything, restarts the VM, and checks that
+root is locked out and that `kubeadm` would start a cluster there. GitHub does the same after every
+push. Proxmox needs its own image, so that playbook is only linted.
+
 ## Proxmox
 
 ```

@@ -10,3 +10,6 @@ dns1-image
 /tofu/.terraform*
 /tofu/*.tfstate*
 /tofu/next
+
+# Made by our dev shell, see hooks.nix.
+/.pre-commit-config.yaml

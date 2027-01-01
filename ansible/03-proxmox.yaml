@@ -130,7 +130,11 @@
       tags: [never, update]
 
     - name: find the newest kernel
-      ansible.builtin.shell: ls /boot/vmlinuz-*-pve | sort --version-sort | tail -n 1
+      ansible.builtin.shell: |
+        set -o pipefail
+        ls /boot/vmlinuz-*-pve | sort --version-sort | tail -n 1
+      args:
+        executable: /bin/bash
       register: newest_kernel
       changed_when: false
       check_mode: false

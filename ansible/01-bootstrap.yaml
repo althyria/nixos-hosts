@@ -36,7 +36,7 @@
     - name: transfer admin ssh keys
       ansible.posix.authorized_key:
         user: admin
-        key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN1H+DW/wbAjrTBx6oLkHni4rfrwRfcXRjaWw3XW2BRk
+        key: "{{ admin_key }}"
         exclusive: true
 
     # The next step locks root out, so make sure there's another way in.

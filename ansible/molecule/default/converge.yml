@@ -1,0 +1,5 @@
+- name: bootstrap
+  ansible.builtin.import_playbook: ../../01-bootstrap.yaml
+
+- name: prepare for kubernetes
+  ansible.builtin.import_playbook: ../../02-kubernetes.yaml

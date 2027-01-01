@@ -14,7 +14,6 @@ in
     name = "pull-deploy";
 
     nodes.machine = {
-      config,
       lib,
       pkgs,
       ...

@@ -13,6 +13,7 @@ kubernetes:
     # A new host only has root, so its first run needs `-e login=root`.
     login: admin
     ansible_user: "{{ login }}"
+    admin_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN1H+DW/wbAjrTBx6oLkHni4rfrwRfcXRjaWw3XW2BRk
     ansible_ssh_private_key_file: ~/.ssh/id_ed25519
     ansible_python_interpreter: /usr/bin/python3
 

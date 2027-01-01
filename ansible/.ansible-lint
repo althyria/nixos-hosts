@@ -1,0 +1,5 @@
+# The strictest checks there are.
+profile: production
+
+skip_list:
+  - name[casing] # Our names start with a small letter, like our commits.
