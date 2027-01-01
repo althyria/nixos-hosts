@@ -1,0 +1,27 @@
+- name: check if it's in the cluster already
+  ansible.builtin.stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubernetes_joined
+
+- name: join the cluster
+  when: not kubernetes_joined.stat.exists
+  block:
+    - name: ask the control plane for an invitation
+      ansible.builtin.command: kubeadm token create --ttl 10m --print-join-command
+      delegate_to: "{{ kubernetes_leader }}"
+      register: kubernetes_invitation
+      changed_when: true
+      no_log: true
+
+    - name: accept it
+      ansible.builtin.command: "{{ kubernetes_invitation.stdout }}"
+      args:
+        creates: /etc/kubernetes/kubelet.conf
+      no_log: true
+
+- name: wait until it's ready
+  ansible.builtin.command: >-
+    kubectl --kubeconfig /etc/kubernetes/admin.conf
+    wait node/{{ ansible_facts.hostname }} --for condition=Ready --timeout 5m
+  delegate_to: "{{ kubernetes_leader }}"
+  changed_when: false

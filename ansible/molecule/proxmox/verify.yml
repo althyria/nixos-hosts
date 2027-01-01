@@ -1,0 +1,96 @@
+- name: check proxmox
+  hosts: proxmox
+  tasks:
+    # The exporter once started before the network, and gave up.
+    - name: restart it
+      ansible.builtin.reboot:
+        reboot_timeout: 180
+
+    - name: ask for its metrics
+      ansible.builtin.uri:
+        url: http://{{ metrics_address }}:9100/metrics
+      register: metrics
+      retries: 12
+      delay: 5
+      until: metrics is succeeded
+
+    - name: look at it as the observer, who can't do anything else
+      ansible.builtin.command: >-
+        ssh -i {{ vm }}/key -p {{ ansible_port }} -o IdentityAgent=none -o IdentitiesOnly=yes
+        -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+        observer@{{ ansible_host }} {{ item.command }}
+      delegate_to: localhost
+      loop:
+        - {command: guests, works: true}
+        - {command: disks, works: true}
+        - {command: id, works: false}
+      register: observed
+      changed_when: false
+      failed_when: (observed.rc == 0) != item.works
+
+    - name: back up its configuration
+      ansible.builtin.systemd_service:
+        name: config-backup.service
+        state: started
+
+    - name: look for what we'd need after losing its disk
+      ansible.builtin.shell: |
+        set -euo pipefail
+        files=$(tar --list --file /srv/backups/config/*.tar.zst)
+        for file in etc/fstab etc/pve/jobs.cfg etc/pve/storage.cfg packages disks volumes; do
+          grep --quiet --line-regexp "$file" <<<"$files"
+        done
+        test "$(stat --format %a /srv/backups/config/*.tar.zst)" = 600
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+    - name: create a guest with something in it
+      ansible.builtin.shell: |
+        set -euo pipefail
+        pveam update >/dev/null
+        template=$(pveam available --section system | awk '/alpine.*_amd64/ {print $2}' | tail -n 1)
+        pveam download local "$template" >/dev/null
+        pct create 103 "local:vztmpl/$template" --hostname guest --memory 128 \
+          --rootfs local:1 --unprivileged 1
+        pct start 103
+        pct exec 103 -- sh -c 'echo ours > /root/file'
+      args:
+        executable: /bin/bash
+        creates: /etc/pve/lxc/10*.conf
+
+    - name: run our nightly job, then lose the guest and restore it
+      ansible.builtin.shell: |
+        set -euo pipefail
+        grep --quiet '"103"' <<<"$(pvesh get /cluster/backup/nightly --output-format json)"
+        vzdump 103 --storage snapshots --mode stop --compress zstd --prune-backups keep-last=3
+        pct destroy 103 --force
+        pct restore 104 "$(pvesm list snapshots --vmid 103 | awk 'NR == 2 {print $1}')" \
+          --storage local --unprivileged 1
+        pct start 104
+        pct exec 104 -- cat /root/file
+      args:
+        executable: /bin/bash
+      register: restored
+      changed_when: true
+      failed_when: restored.rc != 0 or restored.stdout_lines | last != 'ours'
+
+    # /etc/pve doesn't know permissions, which Ansible's own way of copying needs.
+    - name: pass a disk through, which our playbook has to refuse
+      ansible.builtin.shell: >-
+        echo 'scsi1: /dev/disk/by-id/ata-media,size=4T' > /etc/pve/qemu-server/100.conf
+      changed_when: true
+
+    - name: check that it stops
+      block:
+        - name: run the snapshots' role again
+          ansible.builtin.include_role:
+            name: snapshots
+      rescue:
+        - name: remember why it stopped
+          ansible.builtin.set_fact:
+            refused: "{{ snapshots_raw_disks.stdout }}"
+
+    - name: see that the disk was the reason
+      ansible.builtin.assert:
+        that: "'ata-media' in refused | default('')"

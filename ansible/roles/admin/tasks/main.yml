@@ -1,0 +1,54 @@
+- name: update system
+  ansible.builtin.apt:
+    upgrade: dist
+    update_cache: true
+
+- name: install pkgs
+  ansible.builtin.apt:
+    name:
+      - sudo
+      - git
+      - tree
+    state: present
+
+- name: create admin user
+  ansible.builtin.user:
+    name: admin
+    groups: sudo
+    append: true
+    shell: /bin/bash
+
+- name: passwordless sudo for admin
+  ansible.builtin.copy:
+    content: "admin ALL=(ALL) NOPASSWD:ALL\n"
+    dest: /etc/sudoers.d/admin
+    owner: root
+    group: root
+    mode: '0440'
+    validate: /usr/sbin/visudo -cf %s
+
+- name: transfer admin ssh keys
+  ansible.posix.authorized_key:
+    user: admin
+    key: "{{ admin_key }}"
+    exclusive: true
+
+# The next step locks root out, so make sure there's another way in.
+- name: check that admin can log in and use sudo
+  ansible.builtin.command: id -u
+  become: true
+  vars:
+    ansible_user: admin
+  register: admin_id
+  changed_when: false
+  failed_when: admin_id.stdout != "0"
+
+- name: copy hardened sshd_config
+  ansible.builtin.copy:
+    src: sshd_config
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: '0600'
+    validate: /usr/sbin/sshd -t -f %s
+  notify: restart sshd

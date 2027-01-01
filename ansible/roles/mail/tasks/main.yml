@@ -1,0 +1,14 @@
+# Backups and failing disks already mail root, which Proxmox forwards to root's address.
+- name: send mail through our relay
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/main.cf
+    regexp: '^relayhost\s*='
+    line: "relayhost = {{ mail_relay }}"
+  notify: reload postfix
+
+# Proxmox doesn't come with it, and without it mail to root never leaves, like that of cron.
+- name: create the database of mail aliases
+  ansible.builtin.command: newaliases
+  args:
+    creates: /etc/aliases.db
+  notify: reload postfix

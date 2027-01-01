@@ -1,0 +1,59 @@
+- name: describe the cluster
+  ansible.builtin.template:
+    src: kubeadm.yaml.j2
+    dest: /etc/kubernetes/kubeadm.yaml
+    mode: '0600'
+
+- name: start the cluster
+  ansible.builtin.command: kubeadm init --config /etc/kubernetes/kubeadm.yaml
+  args:
+    creates: /etc/kubernetes/admin.conf
+
+- name: create a folder for admin's access
+  ansible.builtin.file:
+    path: /home/admin/.kube
+    state: directory
+    owner: admin
+    group: admin
+    mode: '0700'
+
+- name: let admin use kubectl
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /home/admin/.kube/config
+    remote_src: true
+    owner: admin
+    group: admin
+    mode: '0600'
+
+- name: add helm's repository
+  ansible.builtin.deb822_repository:
+    name: helm
+    uris: https://packages.buildkite.com/helm-linux/helm-debian/any/
+    suites: any
+    components: main
+    signed_by: https://packages.buildkite.com/helm-linux/helm-debian/gpgkey
+  register: kubernetes_helm_repository
+
+- name: install helm
+  ansible.builtin.apt:
+    name:
+      - helm
+      - python3-yaml
+    update_cache: "{{ kubernetes_helm_repository is changed }}"
+
+# Pods can't reach each other without it, and nodes only count as ready once it runs.
+- name: install cilium, the network of our pods
+  kubernetes.core.helm:
+    name: cilium
+    namespace: kube-system
+    chart_ref: cilium
+    chart_repo_url: https://helm.cilium.io
+    chart_version: "{{ kubernetes_cilium_version }}"
+    kubeconfig: /etc/kubernetes/admin.conf
+    values:
+      ipam:
+        mode: kubernetes
+      # A second one needs a second node, which we may not have yet.
+      operator:
+        replicas: 1

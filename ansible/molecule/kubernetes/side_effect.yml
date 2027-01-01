@@ -1,0 +1,4 @@
+- name: upgrade to the version we use
+  ansible.builtin.import_playbook: ../../04-kubernetes-upgrade.yaml
+  vars:
+    kubernetes_version: v1.37

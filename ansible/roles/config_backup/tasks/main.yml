@@ -1,0 +1,24 @@
+- name: install the script that saves it
+  ansible.builtin.copy:
+    src: config-backup
+    dest: /usr/local/sbin/config-backup
+    mode: '0755'
+
+- name: install its service
+  ansible.builtin.template:
+    src: config-backup.service.j2
+    dest: /etc/systemd/system/config-backup.service
+    mode: '0644'
+
+- name: install its timer
+  ansible.builtin.copy:
+    src: config-backup.timer
+    dest: /etc/systemd/system/config-backup.timer
+    mode: '0644'
+
+- name: save it every night
+  ansible.builtin.systemd_service:
+    name: config-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true

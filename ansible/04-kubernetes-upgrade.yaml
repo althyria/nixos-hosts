@@ -1,0 +1,13 @@
+# Raise kubernetes_version in the inventory first, by one version at a time. The control plane goes
+# before the workers.
+- name: upgrade kubernetes
+  hosts: control_plane:workers
+  become: true
+  # One node at a time, and not the next one if it fails, so our pods always have somewhere to go.
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: upgrade this node
+      ansible.builtin.include_role:
+        name: kubernetes
+        tasks_from: upgrade

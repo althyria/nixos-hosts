@@ -1,0 +1,29 @@
+# Only on the lab's side, like our other hosts.
+- name: share metrics with the lab
+  ansible.builtin.copy:
+    content: |
+      ARGS="--web.listen-address={{ metrics_address }}:9100 --collector.systemd"
+    dest: /etc/default/prometheus-node-exporter
+    mode: '0644'
+  notify: restart the exporter
+
+# It wants an address that only exists once the network is up, and gives up after a few tries.
+- name: create the folder for its settings
+  ansible.builtin.file:
+    path: /etc/systemd/system/prometheus-node-exporter.service.d
+    state: directory
+    mode: '0755'
+
+- name: start it after the network
+  ansible.builtin.copy:
+    content: |
+      [Unit]
+      Wants=network-online.target
+      After=network-online.target
+      StartLimitIntervalSec=0
+
+      [Service]
+      RestartSec=5
+    dest: /etc/systemd/system/prometheus-node-exporter.service.d/network.conf
+    mode: '0644'
+  notify: restart the exporter

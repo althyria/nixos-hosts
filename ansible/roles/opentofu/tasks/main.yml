@@ -1,0 +1,19 @@
+- name: look up opentofu's role and user
+  ansible.builtin.command: "pveum {{ item }} list --output-format json"
+  loop: [role, user]
+  register: opentofu_known
+  changed_when: false
+  check_mode: false
+
+- name: create opentofu's role
+  ansible.builtin.command: "pveum role add OpenTofu --privs '{{ opentofu_privileges | join(',') }}'"
+  when: "'OpenTofu' not in (opentofu_known.results[0].stdout | from_json | map(attribute='roleid'))"
+  changed_when: true
+
+- name: create opentofu's user
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - pveum user add tofu@pve --comment 'Manages our guests'
+    - pveum acl modify / --users tofu@pve --roles OpenTofu
+  when: "'tofu@pve' not in (opentofu_known.results[1].stdout | from_json | map(attribute='userid'))"
+  changed_when: true

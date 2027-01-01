@@ -1,0 +1,2 @@
+- name: set up proxmox
+  ansible.builtin.import_playbook: ../../03-proxmox.yaml

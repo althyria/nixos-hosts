@@ -60,7 +60,8 @@ kanto, Proxmox
 - **Mail** from our services goes to route7, port 25 without a login, which hands it to StartMail. It
   only sends to our own domains, and everything comes from `admin@althyria.dev`.
 - **Backups** go to route4 first, then to BorgBase. Once a month each host tests whether it can
-  restore its newest one from route4.
+  restore its newest one from route4. kanto itself makes snapshots of whole guests every week, and
+  of route1 every night, on the same disk. They aren't encrypted.
 - **CI** on GitHub decides what may be deployed. cinnabar only builds, and the x86
   hosts copy from its cache. If it's down, they build for themselves. Its jobs can't reach our
   other hosts.
@@ -135,7 +136,8 @@ ignores the version we pinned.
   `hosts/common/global/maintenance.nix` without asking
 - `just outdated` lists containers with a newer release, `/update-celadon` updates them
 - `nix fmt .` formats everything
-- `just test-ansible` runs our playbooks for Debian on a new VM. Do that after changing one
+- `just test-ansible kubernetes` or `proxmox` runs our playbooks on new VMs. Do that after
+  changing one
 - `nix build .#jellyfin-patched` builds one of our packages
 - `just secrets` after changing a secret or adding a host, needs the YubiKey. It generates random
   secrets that don't exist yet from their `generator`, then rekeys

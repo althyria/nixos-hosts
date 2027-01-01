@@ -1,0 +1,28 @@
+- name: install the observer's command
+  ansible.builtin.copy:
+    src: observe
+    dest: /usr/local/bin/observe
+    mode: '0755'
+
+- name: create the observer, a login that can only look
+  ansible.builtin.user:
+    name: observer
+    system: true
+    groups: systemd-journal
+    create_home: true
+    home: /var/lib/observer
+    shell: /bin/bash
+
+- name: let the observer ask proxmox
+  ansible.builtin.copy:
+    src: observer.sudoers
+    dest: /etc/sudoers.d/observer
+    mode: '0440'
+    validate: /usr/sbin/visudo -cf %s
+
+- name: tie the observer's key to its command
+  ansible.posix.authorized_key:
+    user: observer
+    key: "{{ observer_key }}"
+    key_options: restrict,from="{{ observer_from }}",command="/usr/local/bin/observe"
+    exclusive: true

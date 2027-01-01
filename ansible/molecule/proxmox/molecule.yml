@@ -1,0 +1,44 @@
+# Sets up a new Proxmox with our playbook, then loses a guest and restores it. See README.md.
+driver:
+  name: default
+
+platforms:
+  - {name: pve, number: 21, memory: 3072, groups: [proxmox]}
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      force_handlers: true
+  options:
+    skip-tags: update # It looks for Proxmox's own kernel, which we leave out to be quicker
+  env:
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/roles
+  playbooks:
+    create: ../shared/create.yml
+    destroy: ../shared/destroy.yml
+  inventory:
+    group_vars:
+      all:
+        vm: ${MOLECULE_EPHEMERAL_DIRECTORY}
+        ansible_user: root
+        ansible_ssh_private_key_file: "{{ vm }}/key"
+        # Our agent's keys would go first, and sshd locks us out after too many wrong ones.
+        ansible_ssh_common_args: -o IdentityAgent=none -o IdentitiesOnly=yes
+        ansible_python_interpreter: /usr/bin/python3
+      proxmox:
+        metrics_address: 10.99.0.21
+        mail_relay: "[mail.example.org]:25"
+        observer_key: "{{ lookup('file', vm ~ '/key.pub') }}"
+        observer_from: 10.0.2.0/24
+        snapshots_jobs:
+          - {id: nightly, schedule: '04:30', guests: {vmid: '103'}, keep: 3}
+          - {id: weekly, schedule: sun 05:30, guests: {all: 1, exclude: '103'}, keep: 2}
+    host_vars:
+      pve: {ansible_host: 127.0.0.1, ansible_port: 2221}
+      localhost:
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+scenario:
+  test_sequence: [destroy, syntax, create, prepare, converge, idempotence, verify, destroy]

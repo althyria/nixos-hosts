@@ -1,0 +1,45 @@
+# Builds a cluster of three VMs with our playbooks, and upgrades it. See README.md.
+driver:
+  name: default
+
+# The number is the end of its address and its SSH port.
+platforms:
+  - {name: control, number: 11, memory: 3072, groups: [control_plane, kubernetes]}
+  - {name: worker1, number: 12, memory: 2048, groups: [workers, kubernetes]}
+  - {name: worker2, number: 13, memory: 2048, groups: [workers, kubernetes]}
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      force_handlers: true
+  env:
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/roles
+  playbooks:
+    create: ../shared/create.yml
+    destroy: ../shared/destroy.yml
+  inventory:
+    group_vars:
+      all:
+        login: admin
+        admin_key: "{{ lookup('file', vm ~ '/key.pub') }}"
+        vm: ${MOLECULE_EPHEMERAL_DIRECTORY}
+        ansible_user: "{{ login }}"
+        ansible_ssh_private_key_file: "{{ vm }}/key"
+        # Our agent's keys would go first, and sshd locks us out after too many wrong ones.
+        ansible_ssh_common_args: -o IdentityAgent=none -o IdentitiesOnly=yes
+        ansible_python_interpreter: /usr/bin/python3
+        # One version behind, so the test can upgrade it.
+        kubernetes_version: v1.36
+    host_vars:
+      control: {ansible_host: 127.0.0.1, ansible_port: 2211, kubernetes_address: 10.99.0.11}
+      worker1: {ansible_host: 127.0.0.1, ansible_port: 2212, kubernetes_address: 10.99.0.12}
+      worker2: {ansible_host: 127.0.0.1, ansible_port: 2213, kubernetes_address: 10.99.0.13}
+      localhost:
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+scenario:
+  # Idempotence runs everything a second time, and fails if that still changes something.
+  test_sequence:
+    [destroy, syntax, create, prepare, converge, idempotence, side_effect, verify, destroy]

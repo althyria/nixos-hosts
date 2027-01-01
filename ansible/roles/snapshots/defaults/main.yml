@@ -1,0 +1,5 @@
+# A disk of its own, so the snapshots survive when the one with our guests dies.
+snapshots_disk: /srv/backups
+
+# When each job runs, which guests it takes, and how many snapshots of each it keeps.
+snapshots_jobs: []

@@ -1,0 +1,85 @@
+- name: use the repository of the new version
+  ansible.builtin.include_tasks: repository.yml
+
+- name: install the new kubeadm
+  ansible.builtin.apt:
+    name: kubeadm
+    state: latest # noqa: package-latest
+    update_cache: true
+    allow_change_held_packages: true
+
+- name: ask which version that is
+  ansible.builtin.command: kubeadm version --output short
+  register: kubernetes_new
+  changed_when: false
+
+- name: ask which version this node runs
+  ansible.builtin.command: >-
+    kubectl --kubeconfig /etc/kubernetes/admin.conf
+    get node {{ ansible_facts.hostname }} --output jsonpath={.status.nodeInfo.kubeletVersion}
+  delegate_to: "{{ kubernetes_leader }}"
+  register: kubernetes_old
+  changed_when: false
+
+- name: upgrade it
+  when: kubernetes_old.stdout != kubernetes_new.stdout
+  vars:
+    kubernetes_kubectl: kubectl --kubeconfig /etc/kubernetes/admin.conf
+  block:
+    - name: upgrade the cluster itself
+      ansible.builtin.command: "kubeadm upgrade apply --yes {{ kubernetes_new.stdout }}"
+      when: inventory_hostname == kubernetes_leader
+      changed_when: true
+
+    - name: upgrade this node's settings
+      ansible.builtin.command: kubeadm upgrade node
+      when: inventory_hostname != kubernetes_leader
+      changed_when: true
+
+    - name: move its pods away
+      ansible.builtin.command: >-
+        {{ kubernetes_kubectl }} drain {{ ansible_facts.hostname }}
+        --ignore-daemonsets --delete-emptydir-data --timeout 5m
+      delegate_to: "{{ kubernetes_leader }}"
+      changed_when: true
+
+    - name: install the new kubelet and kubectl
+      ansible.builtin.apt:
+        name:
+          - kubectl
+          - kubelet
+        state: latest # noqa: package-latest
+        allow_change_held_packages: true
+
+    - name: start the new kubelet
+      ansible.builtin.systemd_service:
+        name: kubelet
+        state: restarted
+        daemon_reload: true
+
+    - name: give it pods again
+      ansible.builtin.command: >-
+        {{ kubernetes_kubectl }} uncordon {{ ansible_facts.hostname }}
+      delegate_to: "{{ kubernetes_leader }}"
+      register: kubernetes_uncordon
+      # The control plane restarts itself for the new version, and doesn't answer for a moment.
+      retries: 12
+      delay: 5
+      until: kubernetes_uncordon is succeeded
+      changed_when: true
+
+    - name: wait until it runs the new version
+      ansible.builtin.command: >-
+        {{ kubernetes_kubectl }} wait node/{{ ansible_facts.hostname }} --timeout 5m
+        --for jsonpath={.status.nodeInfo.kubeletVersion}={{ kubernetes_new.stdout }}
+      delegate_to: "{{ kubernetes_leader }}"
+      changed_when: false
+
+- name: hold its packages again
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - kubeadm
+    - kubectl
+    - kubelet

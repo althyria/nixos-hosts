@@ -1,0 +1,21 @@
+- name: stop our vms
+  hosts: localhost
+  gather_facts: false
+  vars:
+    vm: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}"
+  tasks:
+    - name: stop them
+      ansible.builtin.command: "pkill --pidfile {{ vm }}/{{ item.name }}/pid"
+      args:
+        removes: "{{ vm }}/{{ item.name }}/pid"
+      loop: "{{ molecule_yml.platforms }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: stopped
+      failed_when: stopped.rc | default(0) > 1 # 1 means it's already gone
+
+    - name: delete what they used
+      ansible.builtin.file:
+        path: "{{ vm }}/{{ item }}"
+        state: absent
+      loop: "{{ molecule_yml.platforms | map(attribute='name') + ['key', 'key.pub'] }}"

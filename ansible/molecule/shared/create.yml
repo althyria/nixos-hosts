@@ -1,0 +1,51 @@
+# Starts the VMs that a test names in its platforms, each like a new server.
+- name: start our vms
+  hosts: localhost
+  gather_facts: false
+  vars:
+    vm: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}"
+    image: debian-13-genericcloud-amd64.qcow2
+    mirror: https://cloud.debian.org/images/cloud/trixie/latest
+    cache: "{{ lookup('env', 'HOME') }}/.cache/ansible-test"
+  tasks:
+    - name: create its folders
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0700'
+      loop: "{{ [cache] + molecule_yml.platforms | map(attribute='name')
+        | map('regex_replace', '^', vm ~ '/') | map('regex_replace', '$', '/seed') }}"
+
+    # Only fetches it again once Debian has a newer one.
+    - name: fetch debian's newest image
+      ansible.builtin.get_url:
+        url: "{{ mirror }}/{{ image }}"
+        dest: "{{ cache }}/{{ image }}"
+        checksum: "sha512:{{ mirror }}/SHA512SUMS"
+        mode: '0600'
+
+    - name: create a key for this test
+      ansible.builtin.command: ssh-keygen -q -t ed25519 -N '' -f {{ vm }}/key
+      args:
+        creates: "{{ vm }}/key"
+
+    - name: start each vm
+      ansible.builtin.include_tasks: tasks/vm.yml
+      loop: "{{ molecule_yml.platforms }}"
+      loop_control:
+        loop_var: platform
+        label: "{{ platform.name }}"
+
+- name: wait for them
+  hosts: all
+  gather_facts: false
+  vars:
+    login: root
+  tasks:
+    - name: wait until root can log in
+      ansible.builtin.wait_for_connection:
+        timeout: 180
+
+    - name: wait until cloud-init is done
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false

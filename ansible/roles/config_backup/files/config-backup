@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Saves what our playbook can't know about this host, such as its network, disks and guests.
+set -euo pipefail
+
+disk=$1 keep=$2
+folder=$disk/config
+
+# Without the disk we'd fill up the one we're protecting.
+mountpoint --quiet "$disk"
+install --directory --mode=700 "$folder"
+
+umask 077
+facts=$(mktemp --directory)
+trap 'rm -rf "$facts"' EXIT
+dpkg --get-selections >"$facts/packages"
+lsblk --fs >"$facts/disks"
+{ pvs; vgs; lvs; } >"$facts/volumes"
+
+# /etc/pve is a file system of its own, which tar only follows because we name it.
+new=$folder/$(date +%F).tar.zst
+tar --create --zstd --file "$new.part" /etc /etc/pve --directory "$facts" packages disks volumes
+mv "$new.part" "$new"
+
+find "$folder" -name '*.tar.zst' | sort --reverse | tail --lines=+$((keep + 1)) |
+  xargs --no-run-if-empty rm

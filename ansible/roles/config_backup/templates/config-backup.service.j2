@@ -1,0 +1,6 @@
+[Unit]
+Description=Back up this host's own configuration
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/config-backup {{ config_backup_disk }} {{ config_backup_keep }}

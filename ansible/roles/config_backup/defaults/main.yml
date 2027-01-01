@@ -1,0 +1,2 @@
+config_backup_disk: /srv/backups
+config_backup_keep: 30

@@ -1,0 +1,13 @@
+# Kubernetes only upgrades by one version at a time.
+kubernetes_version: v1.37
+kubernetes_cilium_version: 1.20.6
+
+# Where the other nodes reach this one.
+kubernetes_address: "{{ ansible_facts.default_ipv4.address }}"
+
+# These only exist inside the cluster, and mustn't overlap with our own networks.
+kubernetes_pods: 10.244.0.0/16
+kubernetes_services: 10.96.0.0/16
+
+# The first node of the control plane, which answers for the cluster.
+kubernetes_leader: "{{ groups['control_plane'] | first }}"

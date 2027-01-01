@@ -1,0 +1,63 @@
+# There's only root, with our key. The second network is for the VMs among themselves, as the first
+# one can't connect them.
+- name: describe it for cloud-init
+  ansible.builtin.copy:
+    content: "{{ item.content }}"
+    dest: "{{ vm }}/{{ platform.name }}/seed/{{ item.name }}"
+    mode: '0600'
+  loop:
+    - name: meta-data
+      content: |
+        instance-id: {{ platform.name }}
+        local-hostname: {{ platform.name }}
+    - name: user-data
+      content: |
+        #cloud-config
+        disable_root: false
+        users:
+          - name: root
+            ssh_authorized_keys: ["{{ lookup('file', vm ~ '/key.pub') }}"]
+    - name: network-config
+      content: |
+        version: 2
+        ethernets:
+          outside:
+            match: {macaddress: "52:54:00:00:01:{{ platform.number }}"}
+            dhcp4: true
+          inside:
+            match: {macaddress: "52:54:00:00:02:{{ platform.number }}"}
+            addresses: [10.99.0.{{ platform.number }}/24]
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: create its disks
+  ansible.builtin.command: "qemu-img create -q -f qcow2 {{ item.options }}"
+  args:
+    chdir: "{{ vm }}/{{ platform.name }}"
+    creates: "{{ vm }}/{{ platform.name }}/{{ item.name }}"
+  loop:
+    - name: system.qcow2
+      options: "-F qcow2 -b {{ cache }}/{{ image }} system.qcow2 20G"
+    - name: data.qcow2
+      options: data.qcow2 8G
+  loop_control:
+    label: "{{ item.name }}"
+
+# Only this machine can reach its SSH. The seed needs its full path, as QEMU reads it later, from
+# another folder.
+- name: start it
+  ansible.builtin.command: >-
+    qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m {{ platform.memory }}
+    -display none
+    -drive file=system.qcow2,if=virtio
+    -drive file=data.qcow2,if=virtio
+    -drive driver=vvfat,dir={{ vm }}/{{ platform.name }}/seed,label=cidata,if=virtio,read-only=on
+    -nic user,model=virtio-net-pci,mac=52:54:00:00:01:{{ platform.number
+    }},hostfwd=tcp:127.0.0.1:22{{ platform.number }}-:22
+    -nic socket,model=virtio-net-pci,mac=52:54:00:00:02:{{ platform.number
+    }},mcast=230.0.0.1:12399,localaddr=127.0.0.1
+    -serial file:console.log
+    -daemonize -pidfile pid
+  args:
+    chdir: "{{ vm }}/{{ platform.name }}"
+    creates: "{{ vm }}/{{ platform.name }}/pid"

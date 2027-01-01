@@ -1,0 +1,61 @@
+# Turns Debian into what Proxmox's installer leaves behind, as far as our playbook notices.
+- name: install proxmox
+  hosts: proxmox
+  tasks:
+    - name: give its name an address, which proxmox insists on
+      ansible.builtin.copy:
+        content: |
+          127.0.0.1 localhost
+          10.99.0.21 pve.example.org pve
+        dest: /etc/hosts
+        mode: '0644'
+
+    - name: keep cloud-init from changing that after a restart
+      ansible.builtin.file:
+        path: /etc/cloud/cloud-init.disabled
+        state: touch
+        mode: '0644'
+
+    - name: fetch proxmox's key
+      ansible.builtin.get_url:
+        url: https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
+        dest: /usr/share/keyrings/proxmox-archive-keyring.gpg
+        mode: '0644'
+
+    - name: add its repository
+      ansible.builtin.copy:
+        content: |
+          Types: deb
+          URIs: http://download.proxmox.com/debian/pve
+          Suites: trixie
+          Components: pve-no-subscription
+          Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+        dest: /etc/apt/sources.list.d/test.sources
+        mode: '0644'
+
+    # Without its kernel and firmware, as Debian's can run a container too.
+    - name: install it
+      ansible.builtin.apt:
+        name:
+          - postfix
+          - pve-manager
+        install_recommends: false
+        update_cache: true
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+
+    - name: remove our repository again
+      ansible.builtin.file:
+        path: /etc/apt/sources.list.d/test.sources
+        state: absent
+
+    - name: format the disk for its snapshots
+      ansible.builtin.command: mkfs.ext4 -q -L backups /dev/vdb
+      changed_when: true
+
+    - name: mount it
+      ansible.posix.mount:
+        path: /srv/backups
+        src: LABEL=backups
+        fstype: ext4
+        state: mounted

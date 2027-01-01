@@ -14,7 +14,7 @@ in {
   # Only those for Proxmox, as Nix already checks the others when it builds them.
   shellcheck = {
     enable = true;
-    files = "^ansible/files/(observe|thin-pools)$";
+    files = "^ansible/roles/[a-z_]+/files/(config-backup|observe|thin-pools)$";
     types = lib.mkForce ["text"]; # Nothing else tells that they're scripts
     types_or = lib.mkForce [];
   };

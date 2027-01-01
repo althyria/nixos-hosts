@@ -1,14 +1,12 @@
 # `just ansible` passes lab.nix as `lab`.
+# Empty until we have nodes for it. The first one of the control plane starts the cluster.
+control_plane:
+workers:
+
 kubernetes:
-  hosts:
-    kube01:
-      ansible_host: 192.168.50.231
-    kube02:
-      ansible_host: 192.168.50.232
-    kube03:
-      ansible_host: 192.168.50.233
-    kube04:
-      ansible_host: 192.168.50.234
+  children:
+    control_plane:
+    workers:
   vars:
     # A new host only has root, so its first run needs `-e login=root`.
     login: admin
@@ -31,21 +29,13 @@ proxmox:
     # The same key as on our NixOS hosts.
     observer_key: "{{ lookup('file', inventory_dir ~ '/../keys/observer.pub') }}"
     observer_from: "{{ [lab.subnets.lab, lab.subnets.wireguard, lab.subnets.house] | join(',') }}"
-    # Enough to create and change guests, but not Proxmox itself, its users or its network.
-    tofu_privileges:
-      - Datastore.AllocateSpace
-      - Datastore.AllocateTemplate
-      - Datastore.Audit
-      - SDN.Use
-      - Sys.Audit
-      - VM.Allocate
-      - VM.Audit
-      - VM.Config.CDROM
-      - VM.Config.CPU
-      - VM.Config.Cloudinit
-      - VM.Config.Disk
-      - VM.Config.HWType
-      - VM.Config.Memory
-      - VM.Config.Network
-      - VM.Config.Options
-      - VM.PowerMgmt
+    snapshots_jobs:
+      # OpenCloud has no dump, and its files can change while Borg reads them.
+      - id: nightly
+        schedule: 04:30
+        guests: {vmid: '103'}
+        keep: 3
+      - id: weekly
+        schedule: sun 05:30
+        guests: {all: 1, exclude: '103'}
+        keep: 2

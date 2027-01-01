@@ -138,10 +138,10 @@ accept-update:
   git restore --source FETCH_HEAD --staged --worktree flake.lock
   git commit --message "update our inputs" -- flake.lock
 
-# Test our playbooks for Debian on a new VM, which takes about 5 minutes.
+# Test our playbooks on new VMs: kubernetes builds a cluster, proxmox sets up a new Proxmox.
 [working-directory: "ansible"]
-test-ansible:
-  nix develop ..#ansible -c molecule test
+test-ansible SCENARIO:
+  nix develop ..#ansible -c molecule test --scenario-name {{SCENARIO}}
 
 # Run a playbook, such as `just ansible 03-proxmox --check --diff`. Needs the YubiKey for kanto.
 [working-directory: "ansible"]

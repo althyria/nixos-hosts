@@ -1,0 +1,58 @@
+- name: check that the disk for them is there
+  ansible.builtin.command: "mountpoint --quiet {{ snapshots_disk }}"
+  changed_when: false
+  check_mode: false
+
+# A disk we pass through would be copied as a whole, and celadon's has 4 TB.
+- name: look for passed-through disks that would be copied
+  ansible.builtin.shell: |
+    set -o pipefail
+    grep --extended-regexp '^(ide|sata|scsi|virtio)[0-9]+: /dev/' /etc/pve/qemu-server/*.conf |
+      grep --invert-match 'backup=0' || true
+  args:
+    executable: /bin/bash
+  register: snapshots_raw_disks
+  changed_when: false
+  check_mode: false
+  failed_when: snapshots_raw_disks.stdout | length > 0
+
+- name: look up what proxmox has already
+  ansible.builtin.command: "pvesh get {{ item }} --output-format json"
+  loop: [/storage, /cluster/backup]
+  register: snapshots_known
+  changed_when: false
+  check_mode: false
+
+- name: tell proxmox about the disk
+  ansible.builtin.command: >-
+    pvesm add dir snapshots --path {{ snapshots_disk }}/vzdump --content backup
+    --is_mountpoint {{ snapshots_disk }}
+  when: >-
+    'snapshots' not in
+    (snapshots_known.results[0].stdout | from_json | map(attribute='storage'))
+  changed_when: true
+
+- name: create or change its jobs
+  ansible.builtin.command: >-
+    pvesh {{ 'set' if snapshots_old else 'create' }}
+    /cluster/backup{{ '/' ~ item.id if snapshots_old else ' --id ' ~ item.id }}
+    {% for option, value in snapshots_wanted.items() %}
+    --{{ option }} {{ ('keep-last=' ~ value['keep-last']) if value is mapping else value | quote }}
+    {% endfor %}
+  vars:
+    snapshots_old: >-
+      {{ snapshots_known.results[1].stdout | from_json
+      | selectattr('id', 'equalto', item.id) | first | default({}) }}
+    snapshots_wanted: >-
+      {{ item.guests | combine({
+        'schedule': item.schedule,
+        'storage': 'snapshots',
+        'mode': 'snapshot',
+        'compress': 'zstd',
+        'prune-backups': {'keep-last': item.keep | string},
+      }) }}
+  loop: "{{ snapshots_jobs }}"
+  loop_control:
+    label: "{{ item.id }}"
+  when: snapshots_old | combine(snapshots_wanted) != snapshots_old
+  changed_when: true
