@@ -3,11 +3,15 @@
   # whole lab together gets a quarter of what it manages, about 420 Mbit/s down and 59 up, and
   # the house has the rest. The queues are then here, where CAKE shares them fairly and torrents go
   # last.
+  #
+  # CAKE normally shares between hosts as well. With a torrent's hundreds of connections to a single
+  # host, that kept the Pi busier than everything else together, so we only share between flows.
   systemd.network.networks = {
     # Downloads. What leaves this port came from outside, except for the little dns1 sends itself.
     "20-lab".cakeConfig = {
       Bandwidth = "100M";
       PriorityQueueingPreset = "diffserv4"; # Knows a class for what may wait
+      FlowIsolationMode = "flows";
     };
 
     # Uploads. This port also sends Jellyfin to our TV, so only what goes to the internet counts.
@@ -24,6 +28,7 @@
         Parent = "2:1";
         Bandwidth = "15M";
         PriorityQueueingPreset = "diffserv4";
+        FlowIsolationMode = "flows";
       };
     };
   };
