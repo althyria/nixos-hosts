@@ -8,11 +8,26 @@ build *ARGS:
 
 # Forward our SSH agent so a YubiKey touch can approve sudo on the host.
 # The host copies what it can from our cache, so not everything goes through this machine.
-deploy *ARGS:
-  NIX_SSHOPTS="-A" nixos-rebuild switch --flake .#{{ARGS}} --target-host {{ARGS}} --sudo --use-substitutes
+deploy HOST: (_rebuild "switch" HOST)
 
-boot *ARGS:
-  NIX_SSHOPTS="-A" nixos-rebuild boot --flake .#{{ARGS}} --target-host {{ARGS}} --sudo
+# Like deploy, but only active after a reboot.
+boot HOST: (_rebuild "boot" HOST)
+
+_rebuild ACTION HOST:
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  known_hosts=$(mktemp)
+  trap 'rm -f "$known_hosts"' EXIT
+  just _known_host {{HOST}} > "$known_hosts"
+
+  NIX_SSHOPTS="-A -o UserKnownHostsFile=$known_hosts" nixos-rebuild {{ACTION}} --flake .#{{HOST}} \
+    --target-host {{HOST}} --sudo --use-substitutes
+
+# Our repo knows every host's key, so we can log in from a new PC too.
+_known_host HOST:
+  @key=$(cat "$(find hosts -path '*/{{HOST}}/ssh_host_ed25519_key.pub')") && \
+    echo "{{HOST}},{{HOST}}.home.arpa $key"
 
 # Look at a host without a touch: version, problems, network, status or logs <unit>, metrics <query>.
 observe HOST *COMMAND: (_ssh "observer" HOST COMMAND)
@@ -24,11 +39,9 @@ _ssh ACCOUNT HOST *COMMAND:
   #!/usr/bin/env bash
   set -euo pipefail
 
-  # Our repo knows every host's key, so this also works on a new PC.
   known_hosts=$(mktemp)
   trap 'rm -f "$known_hosts"' EXIT
-  key=$(find hosts -path '*/{{HOST}}/ssh_host_ed25519_key.pub' -exec cat {} +)
-  echo "{{HOST}}.home.arpa $key" > "$known_hosts"
+  just _known_host {{HOST}} > "$known_hosts"
 
   ssh -n -F none -i ~/.ssh/{{ACCOUNT}} -o IdentityAgent=none -o BatchMode=yes -o ConnectTimeout=5 \
     -o UserKnownHostsFile="$known_hosts" {{ACCOUNT}}@{{HOST}}.home.arpa {{quote(COMMAND)}}
