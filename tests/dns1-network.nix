@@ -284,17 +284,30 @@ in
           assert marks(celadon, "${internet}.5", 6881) == ["down", "up"]
           assert marks(celadon, "${internet}.5", 80) == []
 
-      with subtest("the lab's internet is capped both ways, and the house's isn't touched"):
+      def check_caps():
           queues = dns1.succeed("tc qdisc show")
           for queue in [
               r"cake .*dev lab root .*bandwidth 100Mbit",
-              r"cake .*dev house parent 1:10 .*bandwidth 15Mbit",
+              r"cake .*dev house parent 2:1 .*bandwidth 15Mbit",
           ]:
               assert re.search(queue, queues), queues
 
+      with subtest("a deploy can change its network while it runs"):
+          check_caps()
+          dns1.succeed("tc qdisc change dev lab root cake bandwidth 10mbit")
+          dns1.succeed("tc qdisc change dev house parent 2:1 cake bandwidth 5mbit")
+          dns1.succeed("systemctl restart systemd-networkd")
+          dns1.succeed("networkctl reconfigure house lab")
+          for port in ["house", "lab"]:
+              state = f"networkctl status {port} | grep '(configured)'"
+              dns1.wait_until_succeeds(state, timeout=30)
+          check_caps()
+          check(celadon, "${internet}.5", 80, "web ${internet}.1")
+
+      with subtest("the lab's internet is capped both ways, and the house's isn't touched"):
           # The test's switch can't reach our real limits, so try lower ones.
           dns1.succeed("tc qdisc change dev lab root cake bandwidth 10mbit")
-          dns1.succeed("tc qdisc change dev house parent 1:10 cake bandwidth 5mbit")
+          dns1.succeed("tc qdisc change dev house parent 2:1 cake bandwidth 5mbit")
           for server in [web, pc]:
               server.succeed("iperf3 -s -D")
               server.wait_for_open_port(5201)

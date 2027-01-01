@@ -11,15 +11,17 @@
     };
 
     # Uploads. This port also sends Jellyfin to our TV, so only what goes to the internet counts.
-    # The firewall below puts that in class 1:10, and the rest passes freely.
+    # The firewall below puts that in the first of two bands, and the rest passes freely in the
+    # second. HTB could do this too, but networkd can't change one that's already running.
     "20-house" = {
-      hierarchyTokenBucketConfig.Handle = "1";
-      hierarchyTokenBucketClassConfig = {
-        ClassId = "1:10";
-        Rate = "1G"; # CAKE sets the real limit
+      enhancedTransmissionSelectionConfig = {
+        Parent = "root";
+        Handle = "2";
+        Bands = 2;
+        StrictBands = 2;
       };
       cakeConfig = {
-        Parent = "1:10";
+        Parent = "2:1";
         Bandwidth = "15M";
         PriorityQueueingPreset = "diffserv4";
       };
@@ -44,7 +46,7 @@
       }
 
       chain upload {
-        meta priority set 1:10
+        meta priority set 2:1
         ip saddr != ${lab.hosts.celadon} return
         meta l4proto { tcp, udp } th sport 32372 ip dscp set cs1
         ct direction original meta l4proto { tcp, udp } th dport != { 53, 80, 443 } ip dscp set cs1
