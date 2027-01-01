@@ -74,6 +74,8 @@ in
       def deploy(system):
           machine.succeed(
               f"nix-env --profile /nix/var/nix/profiles/system --set {system}",
+              # As nixos-rebuild does it, which leaves out our PATH.
+              "systemd-run --collect --no-ask-password --pipe --quiet --service-type=exec --wait "
               f"{system}/bin/switch-to-configuration switch >&2",
           )
           assert running() == system

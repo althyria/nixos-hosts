@@ -34,6 +34,7 @@
       case "$1" in
         # Before a deploy. One that nobody confirmed yet isn't worth going back to.
         prepare)
+          if [[ $(readlink -f /run/current-system) == $(readlink -f "$2") ]]; then exit; fi
           if [[ ! -L $previous ]] || is_confirmed; then
             mkdir -p "''${previous%/*}"
             ln -sfn "$(readlink -f /run/current-system)" "$previous"
@@ -83,13 +84,10 @@ in {
   };
 
   config = mkIf cfg.enable {
+    # nixos-rebuild runs this without any tools, so those are all in our script.
     system.preSwitchChecks.deploy-guard = ''
       case "''${2:-}" in
-        switch | test)
-          if [[ $(readlink -f /run/current-system) != $(readlink -f "$1") ]]; then
-            ${lib.getExe guard} prepare
-          fi
-          ;;
+        switch | test) ${lib.getExe guard} prepare "$1" ;;
       esac
     '';
 
