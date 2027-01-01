@@ -11,10 +11,6 @@ build *ARGS:
 deploy *ARGS:
   NIX_SSHOPTS="-A" nixos-rebuild switch --flake .#{{ARGS}} --target-host {{ARGS}} --sudo --use-substitutes
 
-# Use the password instead, for hosts that don't have YubiKey sudo yet.
-deploy-password *ARGS:
-  nixos-rebuild switch --flake .#{{ARGS}} --target-host {{ARGS}} -S
-
 boot *ARGS:
   NIX_SSHOPTS="-A" nixos-rebuild boot --flake .#{{ARGS}} --target-host {{ARGS}} --sudo
 

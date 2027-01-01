@@ -142,9 +142,10 @@ A refactor shouldn't change what we run. Compare every host before and after:
 
 ## Deploying by itself
 
-Hosts that import `hosts/common/optional/pull-deploy.nix`, for now route1 to route5 and lavender,
-deploy `master` from GitHub within about 5 minutes, once the newest commit is signed and passed CI.
-They roll back if they aren't healthy afterwards. **So pushing to `master` deploys to them.**
+Hosts that import `hosts/common/optional/pull-deploy.nix`, for now every route, lavender and
+saffron, deploy `master` from GitHub within about 5 minutes, once the newest commit is signed and
+passed CI. They roll back if they aren't healthy afterwards. **So pushing to `master` deploys to
+them.**
 `just deploy` still works, and lasts until the next push that changes the host.
 
 ## Weekly updates

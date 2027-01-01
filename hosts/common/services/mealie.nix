@@ -26,6 +26,11 @@
     credentialsFile = config.age.secrets.mealie-oauth-secret.path;
   };
 
+  # A deploy that breaks our recipes is rolled back.
+  services.pull-deploy.healthUrls = [
+    "http://127.0.0.1:${toString config.services.mealie.port}/api/app/about"
+  ];
+
   # Traefik reaches us over the LAN.
   networking.firewall.allowedTCPPorts = [config.services.mealie.port];
 }

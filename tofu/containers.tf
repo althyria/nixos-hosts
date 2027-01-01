@@ -2,7 +2,7 @@
 locals {
   containers = {
     vermilion = { id = 101, cores = 2, memory = 1024, swap = 1024, disk = 16 }
-    saffron   = { id = 102, cores = 4, memory = 1024, swap = 1024, disk = 32 }
+    saffron   = { id = 102, cores = 4, memory = 2048, swap = 1024, disk = 32 }
     route1    = { id = 103, cores = 2, memory = 2048, swap = 2048, disk = 64 }
     route2    = { id = 104, cores = 4, memory = 2048, swap = 2048, disk = 64 }
     route3    = { id = 105, cores = 2, memory = 2048, swap = 512, disk = 16 }
@@ -10,8 +10,8 @@ locals {
     lavender  = { id = 107, cores = 1, memory = 2048, swap = 512, disk = 16 }
     route5    = { id = 108, cores = 1, memory = 2048, swap = 512, disk = 8 }
     fuchsia   = { id = 110, cores = 8, memory = 14336, swap = 512, disk = 32 }
-    route6    = { id = 111, cores = 1, memory = 1024, swap = 512, disk = 8 }
-    route7    = { id = 112, cores = 1, memory = 512, swap = 512, disk = 8 }
+    route6    = { id = 111, cores = 1, memory = 2048, swap = 512, disk = 8 }
+    route7    = { id = 112, cores = 1, memory = 2048, swap = 512, disk = 8 }
   }
 }
 
